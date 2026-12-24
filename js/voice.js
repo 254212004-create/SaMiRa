@@ -318,6 +318,38 @@
       .trim();
   }
 
+  function getNativeVoicePlugin() {
+    return window.Capacitor?.Plugins?.SaMiRaVoiceNative || null;
+  }
+
+  let nativeTtsPulseTimer = null;
+  let nativeTtsDoneCb = null;
+  let nativeListenerAttached = false;
+
+  function ensureNativeTtsListener() {
+    const plugin = getNativeVoicePlugin();
+    if (!plugin || nativeListenerAttached || typeof plugin.addListener !== 'function') return;
+    nativeListenerAttached = true;
+    plugin.addListener('ttsState', (ev) => {
+      if (ev && ev.speaking) {
+        window.SaMiRaOrb?.setState('speaking');
+        if (nativeTtsPulseTimer) clearInterval(nativeTtsPulseTimer);
+        nativeTtsPulseTimer = setInterval(() => {
+          const pulse = 0.28 + Math.random() * 0.55;
+          window.SaMiRaOrb?.setAudioLevel(pulse);
+          drawVisualizer(pulse, null);
+        }, 90);
+      } else {
+        if (nativeTtsPulseTimer) { clearInterval(nativeTtsPulseTimer); nativeTtsPulseTimer = null; }
+        window.SaMiRaOrb?.setState('idle');
+        drawVisualizer(0, null);
+        const cb = nativeTtsDoneCb;
+        nativeTtsDoneCb = null;
+        cb?.();
+      }
+    });
+  }
+
   function speak(text, onDone, forceSpeak = false, onError = null) {
     const state = window.SaMiRaStore.getState();
     const cleanText = stripForSpeech(text);
@@ -327,6 +359,21 @@
     }
 
     const vs = state.voiceSettings || {};
+    const nativePlugin = getNativeVoicePlugin();
+    if (nativePlugin && typeof nativePlugin.speak === 'function') {
+      ensureNativeTtsListener();
+      nativeTtsDoneCb = onDone || null;
+      nativePlugin.speak({
+        text: cleanText,
+        rate: Number(vs.rate) || 0.94,
+        pitch: Number(vs.pitch) || 0.96
+      }).catch((err) => {
+        onError?.(`Seslendirme hatası: ${err?.message || err}`);
+        onDone?.();
+      });
+      return;
+    }
+
     const info = window.SaMiRaAgent?.getModeInfo?.() || { ttsReady: false };
     if (info.ttsReady) {
       unlockPlayerAudio();
@@ -337,6 +384,12 @@
   }
 
   function stopSpeaking() {
+    const nativePlugin = getNativeVoicePlugin();
+    if (nativePlugin && typeof nativePlugin.stopSpeaking === 'function') {
+      nativePlugin.stopSpeaking().catch(() => {});
+    }
+    if (nativeTtsPulseTimer) { clearInterval(nativeTtsPulseTimer); nativeTtsPulseTimer = null; }
+    nativeTtsDoneCb = null;
     if (speakDelayTimer) clearTimeout(speakDelayTimer);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (currentAudio) {
@@ -615,16 +668,33 @@
   }
 
   function startListening(onResult, onError, onStateChange, onInterim) {
-    // 1) Android APK yerel ses tanıma köprüsü
-    if (window.SaMiRaAndroidVoice && typeof window.SaMiRaAndroidVoice.startListening === 'function') {
+    // 1) Android APK yerel Capacitor ses tanıma eklentisi
+    const nativePlugin = getNativeVoicePlugin();
+    if (nativePlugin && typeof nativePlugin.startListening === 'function') {
       stopSpeaking();
       playChime(740, 0.08);
       isListening = true;
-      activeNativeCallbacks = { onResult, onError, onStateChange, onInterim };
       window.SaMiRaOrb?.setState('listening');
       onStateChange?.(true);
-      onInterim?.('Android ses tanıma dinliyor...');
-      window.SaMiRaAndroidVoice.startListening('tr-TR');
+      onInterim?.('Seni dinliyorum...');
+      nativePlugin.startListening({ lang: 'tr-TR' })
+        .then((res) => {
+          isListening = false;
+          window.SaMiRaOrb?.setState('idle');
+          onStateChange?.(false);
+          const transcript = String(res?.text || '').trim();
+          if (transcript) {
+            onResult?.(transcript);
+          } else if (!res?.cancelled) {
+            onError?.('Ses anlaşılamadı, tekrar deneyebilirsin.');
+          }
+        })
+        .catch((err) => {
+          isListening = false;
+          window.SaMiRaOrb?.setState('idle');
+          onStateChange?.(false);
+          onError?.(err?.message || 'Android ses tanıma başlatılamadı.');
+        });
       return;
     }
 
