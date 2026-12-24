@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>SaMiRa — Bitirme Projesi Sunumu</title>
+  <style>
+    @page {
+      size: 297mm 167mm; /* 16:9 Geniş Ekran Sunum */
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #07050d;
+      color: #f4f2fa;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slide {
+      width: 297mm;
+      height: 167mm;
+      padding: 14mm 18mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      background: radial-gradient(circle at 82% 20%, rgba(138, 43, 226, 0.22), transparent 45%),
+                  radial-gradient(circle at 16% 82%, rgba(255, 30, 86, 0.16), transparent 48%),
+                  #06050b;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide:last-child { page-break-after: auto; }
+
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 4mm;
+      margin-bottom: 5mm;
+    }
+
+    .badge {
+      font-size: 9pt;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffb3c9;
+      padding: 2mm 4.5mm;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 30, 86, 0.45);
+      background: rgba(255, 30, 86, 0.12);
+    }
+
+    .slide-num {
+      font-size: 9pt;
+      color: #a9a2c2;
+    }
+
+    h1 {
+      font-size: 38pt;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #ffffff, #ff8db6, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 4mm;
+    }
+
+    h2 {
+      font-size: 21pt;
+      margin-bottom: 3mm;
+      color: #ffffff;
+    }
+
+    h3 {
+      font-size: 12pt;
+      color: #ffd7e8;
+      margin-bottom: 2mm;
+    }
+
+    p, li {
+      font-size: 10pt;
+      line-height: 1.48;
+      color: #e4dff2;
+    }
+
+    ul { padding-left: 5mm; }
+    li { margin-bottom: 1.6mm; }
+
+    .cover {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(138, 43, 226, 0.3), rgba(255, 30, 86, 0.12) 40%, #050508 72%);
+    }
+
+    .cover-orb {
+      width: 58mm;
+      height: 58mm;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      background: linear-gradient(#06050b, #06050b) padding-box,
+                  linear-gradient(135deg, #ff1e56, #8a2be2) border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 38px rgba(255, 30, 86, 0.4), 0 0 70px rgba(138, 43, 226, 0.35);
+      margin-bottom: 7mm;
+    }
+
+    .cover-orb strong {
+      font-size: 24pt;
+      letter-spacing: 3px;
+      color: #fff;
+    }
+
+    .cover-orb small {
+      font-size: 8.5pt;
+      color: #d9cce8;
+      letter-spacing: 1.5px;
+      margin-top: 1.5mm;
+    }
+
+    .cover-meta {
+      margin-top: 6mm;
+      font-size: 10.5pt;
+      color: #c8c0de;
+      line-height: 1.6;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4.5mm;
+      flex: 1;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4mm;
+    }
+
+    .card {
+      background: rgba(24, 18, 40, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 4mm;
+      padding: 4.5mm 5mm;
+    }
+
+    .card.pink {
+      border-color: rgba(255, 118, 175, 0.38);
+      background: rgba(46, 18, 40, 0.78);
+    }
+
+    .card.purple {
+      border-color: rgba(192, 132, 252, 0.38);
+      background: rgba(32, 18, 56, 0.78);
+    }
+
+    .card.gold {
+      border-color: rgba(255, 209, 102, 0.38);
+      background: rgba(40, 26, 22, 0.75);
+    }
+
+    .card.green {
+      border-color: rgba(56, 239, 125, 0.38);
+      background: rgba(16, 40, 34, 0.75);
+    }
+
+    .code-box {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 7.8pt;
+      line-height: 1.42;
+      background: #0d0a16;
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      border-radius: 3mm;
+      padding: 3.5mm 4mm;
+      color: #e9d5ff;
+      white-space: pre-wrap;
+      margin-top: 2mm;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+      margin-top: 2mm;
+    }
+
+    th, td {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2.3mm 3mm;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: linear-gradient(90deg, rgba(255, 30, 86, 0.3), rgba(138, 43, 226, 0.3));
+      color: #fff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td { background: rgba(255, 255, 255, 0.03); }
+
+    .highlight {
+      border-left: 3.5px solid #ff1e56;
+      padding: 3.5mm 4.5mm;
+      background: rgba(255, 30, 86, 0.1);
+      border-radius: 0 3mm 3mm 0;
+      margin-top: 3mm;
+      font-size: 10pt;
+      color: #ffe4ef;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4mm;
+      margin: 4mm 0;
+    }
+
+    .kpi {
+      text-align: center;
+      padding: 4mm;
+      border-radius: 3.5mm;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 20pt;
+      color: #ff99c2;
+    }
+
+    .kpi small {
+      font-size: 8.5pt;
+      color: #c8c0de;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5mm;
+      margin: 4mm 0;
+    }
+
+    .flow-box {
+      flex: 1;
+      text-align: center;
+      padding: 3.5mm 2.5mm;
+      border-radius: 3mm;
+      border: 1px solid rgba(255, 118, 175, 0.4);
+      background: rgba(28, 18, 48, 0.88);
+      font-size: 8.8pt;
+      font-weight: 600;
+    }
+
+    .flow-arrow { color: #ff5e9c; font-size: 14pt; font-weight: 700; }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #8f87aa;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 2.5mm;
+      margin-top: 3mm;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLAYT 1: KAPAK -->
+  <section class="slide cover">
+    <div class="cover-orb">
+      <strong>SaMiRa</strong>
+      <small>KİŞİSEL AI ASİSTAN</small>
+    </div>
+    <h1>SaMiRa: Kişisel Asistanım</h1>
+    <p style="font-size:13pt; color:#e5dcf7; max-width:210mm;">
+      Sesli Komut, Kişiselleştirilebilir Alter Ego, Döngü Takibi, Planlama ve Eğlenceyi Tek Çatıda Birleştiren<br/>
+      Modüler &amp; Güvenlik Öncelikli Dijital Arkadaş
+    </p>
+    <div class="cover-meta">
+      <strong>Amasya Üniversitesi — Teknik Bilimler MYO — Bilgisayar Teknolojileri Bölümü</strong><br/>
+      BLG206 Bitirme Projesi-I &nbsp;|&nbsp; Öğrenci: <strong>Edanur Boran (254212004)</strong> &nbsp;|&nbsp; Danışman: <strong>Doç. Dr. Hasan Hüseyin ÖKTEN</strong><br/>
+      Sürüm: <strong>v1.3</strong> &nbsp;|&nbsp; Aralık 2026
+    </div>
+  </section>
+
+  <!-- SLAYT 2: PROBLEM VE VİZYON -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Giriş &amp; Problem</span><span class="slide-num">02 / 16</span></div>
+      <h2>Neden SaMiRa? Çözülen Problem</h2>
+      <div class="grid-2">
+        <div class="card pink">
+          <h3>Mevcut Sorun: Parçalı Dijital Hayat</h3>
+          <ul>
+            <li>Kullanıcılar <strong>sohbet</strong> için ChatGPT, <strong>görev/ajanda</strong> için Notion, <strong>döngü takibi</strong> için Flo, <strong>motivasyon/oyun</strong> için ayrı uygulamalar kullanıyor.</li>
+            <li>Bu uygulamalar birbirinden habersiz çalıştığı için bağlam kopuyor ve kullanıcı verileri onlarca farklı bulut sunucusuna dağılıyor.</li>
+            <li>Klasik asistanlar yalnızca mekanik soru-cevap verir; <em>samimi bir dijital arkadaşlık</em> deneyimi sunmaz.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <h3>SaMiRa’nın Çözümü &amp; Vizyonu</h3>
+          <ul>
+            <li>Günlük organizasyon, duygusal destek, kişisel gelişim ve eğlenceyi <strong>tek merkezde</strong> birleştirir.</li>
+            <li>Kullanıcının adını, tercihlerini, ruh halini ve aktif karakterini hatırlayan <strong>kalıcı hafızalı ajan</strong> mimarisine sahiptir.</li>
+            <li>Veriler varsayılan olarak <strong>kullanıcının kendi cihazında</strong> saklanır; API anahtarları ise sadece güvenli backend katmanında tutulur.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><strong>13</strong><small>Uygulama Modülü</small></div>
+        <div class="kpi"><strong>18</strong><small>Modüler JS Dosyası</small></div>
+        <div class="kpi"><strong>22</strong><small>3D Büyük Arkana Tarot</small></div>
+        <div class="kpi"><strong>6</strong><small>Ayrı Sayfalı Mini Oyun</small></div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Problem &amp; Vizyon</span></div>
+  </section>
+
+  <!-- SLAYT 3: DİĞER UYGULAMALARDAN FARKI -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Rekabet Analizi</span><span class="slide-num">03 / 16</span></div>
+      <h2>Diğer Uygulamalardan Farkı Ne?</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Özellik / Kriter</th>
+            <th>Siri / Google Asistan</th>
+            <th>ChatGPT / Gemini</th>
+            <th>Replika / Pi</th>
+            <th>Notion / Todoist</th>
+            <th>Flo / Clue</th>
+            <th>SaMiRa (Bu Proje)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Doğal Türkçe Sesli Sohbet</strong></td><td>Sınırlı / Mekanik</td><td>Var (Bulut)</td><td>Sınırlı Türkçe</td><td>Yok</td><td>Yok</td><td><strong>Var (EmelNeural + Offline Yedek)</strong></td></tr>
+          <tr><td><strong>Sesli Sayfa Gezinme &amp; Düzenleme</strong></td><td>Uygulama açma</td><td>Yok</td><td>Yok</td><td>Yok</td><td>Yok</td><td><strong>Var (0 API maliyetiyle yerel)</strong></td></tr>
+          <tr><td><strong>Alter Ego Testi &amp; Yol Haritası</strong></td><td>Yok</td><td>Yok</td><td>Kısıtlı rol</td><td>Yok</td><td>Yok</td><td><strong>Var (20 soru, 5 aşamalı plan)</strong></td></tr>
+          <tr><td><strong>Ajanda + Görev + Duygu Grafiği</strong></td><td>Sadece hatırlatıcı</td><td>Yok</td><td>Yok</td><td>Güçlü</td><td>Sadece semptom</td><td><strong>Var (Tek çatı altında)</strong></td></tr>
+          <tr><td><strong>Regl Takvimi &amp; Faz Önerisi</strong></td><td>Yok</td><td>Yok</td><td>Yok</td><td>Yok</td><td>Güçlü</td><td><strong>Var (Sesli göreli tarih destekli)</strong></td></tr>
+          <tr><td><strong>3D Tarot, Burç Mizahı, Oyun, Kapsül</strong></td><td>Yok</td><td>Sadece metin</td><td>Yok</td><td>Yok</td><td>Yok</td><td><strong>Var (22 kart 3D, 6 oyun, rüya, çark)</strong></td></tr>
+          <tr><td><strong>Gizlilik &amp; Yerel Veri Kontrolü</strong></td><td>Bulut odaklı</td><td>Bulut odaklı</td><td>Bulut odaklı</td><td>Bulut odaklı</td><td>Bulut odaklı</td><td><strong>LocalStorage + JSON Yedek + .env Proxy</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <strong>Jüriye Tek Cümlelik Fark Özeti:</strong> “Diğer uygulamalar tek bir ihtiyacı birbirinden kopuk çözer. SaMiRa ise kişisel planlama, biyolojik döngü, duygu durumu, 20 soruluk karakter testiyle oluşturulan Alter Ego ve sesli araç çağırma yeteneğini <em>gizlilik öncelikli tek bir ekosistemde</em> birleştirir.”
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Diğer Uygulamalardan Farkı</span></div>
+  </section>
+
+  <!-- SLAYT 4: BENZER ÇALIŞMALAR & LİTERATÜR -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Literatür &amp; Benzer Çalışmalar</span><span class="slide-num">04 / 16</span></div>
+      <h2>Bu Çalışmaya Benzer Uygulamalar ve Akademik Yaklaşımlar</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Konuşan / Empatik AI Arkadaşlar</h3>
+          <ul>
+            <li><strong>Replika &amp; Character.ai:</strong> Uzun vadeli kişilik ve rol yapma (persona) odaklı diyalog sistemleri. SaMiRa bu yaklaşımı <em>Alter Ego</em> modülüyle sunar ancak görev/takvim araçlarıyla genişletir.</li>
+            <li><strong>Pi (Inflection AI):</strong> Sıcak, duygusal destek veren sesli sohbet yaklaşımı. SaMiRa benzer sıcak tonu Türkçe <code>EmelNeural</code> ses senteziyle uygular.</li>
+          </ul>
+          <h3 style="margin-top:3mm;">2. Açık Kaynak Yerel Asistan Ekosistemi</h3>
+          <ul>
+            <li><strong>Home Assistant / Rhasspy / Piper TTS:</strong> Buluta bağımlılığı azaltan yerel ses işleme mimarileri. SaMiRa, <code>piper.exe + ilkiz.onnx</code> ile çevrimdışı yedek ses mimarisi kullanır.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <h3>3. Üretkenlik &amp; Sağlık Asistanları</h3>
+          <ul>
+            <li><strong>Notion AI &amp; Todoist:</strong> Yapılandırılmış görev, not ve ajanda yönetimi. SaMiRa bunları sesli doğal dil komutlarıyla (<em>“Notu düzenle: …”</em>) erişilebilir kılar.</li>
+            <li><strong>Flo / Clue:</strong> Döngü ve semptom takibine dayalı kadın sağlığı uygulamaları. SaMiRa bu deneyimi tıbbi teşhis sınırını aşmadan yerel ve sesli kayıt destekli olarak entegre eder.</li>
+          </ul>
+          <h3 style="margin-top:3mm;">4. Akademik Çalışma Alanları</h3>
+          <ul>
+            <li><strong>Tool-Augmented LLMs (ReAct / Function Calling):</strong> LLM’lerin sadece metin üretmek yerine harici fonksiyonları (not ekleme, sayfa açma) tetiklemesi.</li>
+            <li><strong>Privacy-by-Design &amp; Client-First Apps:</strong> Hassas sağlık/günlük verilerinin buluta gönderilmeden yerel depolanması.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Benzer Çalışmalar</span></div>
+  </section>
+
+  <!-- SLAYT 5: SİSTEM MİMARİSİ -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Sistem Mimarisi</span><span class="slide-num">05 / 16</span></div>
+      <h2>Genel Sistem Mimarisi ve Veri Akışı</h2>
+      <div class="flow-row">
+        <div class="flow-box">Kullanıcı<br/><small>(Yazı / Mikrofon STT)</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Ön Yüz SPA<br/><small>(HTML5 / CSS3 / JS)</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Komut Yönlendirici<br/><small>(commands.js • 0 API)</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Node.js Proxy<br/><small>(server.js • Güvenli)</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Gemini AI + TTS<br/><small>(EmelNeural / Piper)</small></div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Ön Yüz Katmanı (Client)</h3>
+          <ul>
+            <li>Sıfır framework karmaşası: <strong>Saf HTML5, CSS3, ES6+ JavaScript</strong>.</li>
+            <li><strong>SPA (Single Page Application):</strong> Sayfa yenilemeden 13 görünüm arası anlık geçiş.</li>
+            <li><strong>PWA Desteği:</strong> <code>manifest.json</code> + <code>sw.js</code> + <code>icon.svg</code>.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <h3>Arka Yüz Katmanı (Backend)</h3>
+          <ul>
+            <li>Sadece yerel ağ (<code>127.0.0.1:3000</code>) veya isteğe bağlı <code>--lan</code> Wi-Fi modu.</li>
+            <li>API anahtarı sadece <code>.env</code> içinde tutulur; tarayıcıya <strong>asla</strong> sızmaz.</li>
+            <li>Bellek içi <code>CHAT_CACHE</code> ve <code>TTS_CACHE</code> ile yüksek hız ve düşük maliyet.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h3>Veri &amp; Ses Katmanı</h3>
+          <ul>
+            <li><strong>LocalStorage:</strong> Tüm modüller için tek merkezli durum yönetimi (<code>SaMiRaStore</code>).</li>
+            <li><strong>JSON Export / Import:</strong> Veri kaybına karşı doğrulamalı yedekleme.</li>
+            <li><strong>Çift Ses Motoru:</strong> <code>tr-TR-EmelNeural</code> (ana) + <code>ilkiz.onnx</code> (çevrimdışı yedek).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Sistem Mimarisi</span></div>
+  </section>
+
+  <!-- SLAYT 6: MODÜLER DOSYA YAPISI -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Yazılım Mimarisi</span><span class="slide-num">06 / 16</span></div>
+      <h2>Spagetti Koddan Uzak: Modüler Klasör Yapısı</h2>
+      <div class="grid-2">
+        <div class="code-box">SaMiRa/
+├── server.js              # Güvenli proxy, cache, TTS motoru
+├── .env / .gitignore      # API anahtarı izolasyonu
+├── manifest.json / sw.js  # PWA mobil/PC kurulum
+├── index.html             # SPA iskeleti ve 13 görünüm
+├── css/
+│   ├── style.css          # Ana tema, halka, sohbet, kartlar
+│   └── enhancements.css   # v1.2+ modül temaları & oyunlar
+├── js/
+│   ├── store.js           # Tek merkezli veri/CRUD katmanı
+│   ├── orb.js             # Canvas dinamik SaMiRa halkası
+│   ├── voice.js           # STT + TTS + emoji temizleme
+│   ├── commands.js        # 0-API sesli komut & tarih ayrıştırıcı
+│   ├── agent.js           # Gemini tool-calling & istemci cache
+│   ├── notes.js           # Etiketli & sabitlemeli Notlarım
+│   ├── coach.js           # Ajanda, görev ve duygu selamlama
+│   ├── period.js          # Pembe temalı Regl Takvimi
+│   ├── alterego_quiz.js   # 20 soruluk çok eksenli test
+│   ├── tarot.js           # 22 Büyük Arkana 3D Tarot
+│   ├── horoscope.js       # 12 burç yorum, uyum ve şakalar
+│   ├── games.js           # 6 ayrı sayfalık oyun merkezi
+│   ├── capsule.js         # Geleceğe kilitli mektup
+│   ├── dreams.js          # Rüya günlüğü & sembol çıkarıcı
+│   ├── wheel.js           # Canvas neon karar çarkı
+│   ├── vision.js          # Vizyon panosu & olumlamalar
+│   ├── notifications.js   # Bildirim zili & özet hapları
+│   ├── modules.js         # Modül orkestrasyonu & grafikler
+│   └── app.js             # Başlatıcı, küresel mikrofon & PWA
+└── tts/                   # Çevrimdışı Piper + İlkiz yedeği</div>
+        <div class="card">
+          <h3>Uygulanan Programlama Prensipleri</h3>
+          <ul>
+            <li><strong>Separation of Concerns:</strong> Her özellik kendi dosyasında izole edilmiştir; bir modüldeki değişiklik diğerlerini bozmaz.</li>
+            <li><strong>IIFE Modül Deseni:</strong> Her dosya <code>(function () { ... })()</code> içinde çalışarak global değişken kirliliğini önler.</li>
+            <li><strong>Single Source of Truth:</strong> Tüm veriler yalnızca <code>window.SaMiRaStore</code> API’si üzerinden okunup yazılır.</li>
+            <li><strong>Event Delegation:</strong> Dinamik kartlarda tek tek dinleyici eklemek yerine üst kapsayıcıya tek <code>click</code> dinleyicisi bağlanır (bellek tasarrufu).</li>
+            <li><strong>DRY &amp; Data-Driven:</strong> 144 burç uyumu veya 20 Alter Ego sorusu kod tekrarı yerine veri dizileri ve kural fonksiyonlarıyla yönetilir.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Modüler Dosya Yapısı</span></div>
+  </section>
+
+  <!-- SLAYT 7: BACKEND KOD ANLATIMI (server.js) -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Kod İncelemesi • Backend</span><span class="slide-num">07 / 16</span></div>
+      <h2>Backend Proxy, Önbellek ve TTS (`server.js`)</h2>
+      <div class="grid-2">
+        <div>
+          <h3>1. Güvenli Yapılandırma &amp; Origin Kontrolü</h3>
+          <div class="code-box">const LAN_MODE = process.argv.includes('--lan');
+const HOST = LAN_MODE ? '0.0.0.0' : '127.0.0.1';
+
+function isLocalOriginAllowed(req) {
+  const [hostName, port] = host.split(':');
+  return hostName === 'localhost' || hostName === '127.0.0.1'
+    || (LAN_MODE &amp;&amp; isPrivateIpv4(hostName));
+}</div>
+          <p style="margin-top:2.5mm;">Sunucu varsayılan olarak yalnızca bu bilgisayara açıktır. <code>--lan</code> parametresiyle yalnızca özel Wi-Fi IP’lerine (<code>192.168.*</code>, <code>10.*</code>) kontrollü erişim verir.</p>
+          <h3 style="margin-top:3.5mm;">2. Sunucu İçi Önbellekleme (Cache)</h3>
+          <div class="code-box">const CHAT_CACHE = new Map(); // TTL: 30 dk, Max: 80 sorgu
+const TTS_CACHE = new Map();  // Max: 40 ses çıktısı
+if (cached) return sendJson(res, 200, { text: cached.text, cached: true });</div>
+        </div>
+        <div>
+          <h3>3. Çift Motorlu Ücretsiz Kadın Sesi (`/api/tts`)</h3>
+          <div class="code-box">// 1. Öncelik: Microsoft Neural Türkçe Kadın Sesi (0 TL)
+outBuf = await synthesizeWithEdgeNeural(cleanText, '-8%', '-4Hz');
+outMime = 'audio/mpeg';
+
+// 2. Otomatik Yedek (Graceful Degradation): Yerel Piper
+if (!outBuf) {
+  outBuf = await synthesizeWithPiper(piper, cleanText, speed);
+  outMime = 'audio/wav';
+}</div>
+          <p style="margin-top:2.5mm;"><code>msedge-tts</code> üzerinden sıcak ve tok bir ton (<code>rate: -8%</code>, <code>pitch: -4Hz</code>) üretilir. İnternet koparsa <code>spawn('piper.exe', [...args])</code> ile kabuk enjeksiyonu riski olmadan yerel <code>ilkiz.onnx</code> devreye girer.</p>
+          <h3 style="margin-top:3.5mm;">4. Güvenli Gemini Proxy (`/api/chat`)</h3>
+          <p><code>x-goog-api-key</code> başlığı yalnızca sunucudan Google’a gider; istemci tarafında anahtar hiçbir zaman görünmez.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Backend Kod İncelemesi</span></div>
+  </section>
+
+  <!-- SLAYT 8: VERİ KATMANI (store.js) -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Kod İncelemesi • Veri Katmanı</span><span class="slide-num">08 / 16</span></div>
+      <h2>Merkezi Veri ve Hafıza Yönetimi (`js/store.js`)</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Tek Merkezli State Şeması</h3>
+          <div class="code-box">DEFAULT_STATE = {
+  profile: { name, bioMemory, learnedMemories, zodiacSign },
+  activeAlterEgoId, alterEgos, alterEgoRoadmap,
+  notes,       // [{ id, title, body, tag, pinned, createdAt }]
+  tasks,       // [{ id, title, category, done }]
+  agenda,      // [{ id, date, time, title, note, done }]
+  periods,     // [{ id, startDate, cycleLength, symptom }]
+  moods,       // [{ date, mood, label }]
+  tarotHistory, gameScores,
+  capsules, dreams, wheelOptions, visionItems,
+  chatHistory
+};</div>
+        </div>
+        <div class="card">
+          <h3>Teknik Detaylar</h3>
+          <ul>
+            <li><strong>Geriye Dönük Uyumluluk:</strong> <code>loadState()</code> eski kullanıcı verilerini yeni alanlarla güvenle birleştirir; uygulama güncellemesi eski notları silmez.</li>
+            <li><strong>JSON Yedekleme &amp; Doğrulama:</strong> <code>exportBackupJson()</code> tüm state’i indirilebilir <code>.json</code> olarak dışa aktarır. <code>importBackupJson()</code> şemayı doğrular, ID karakterlerini temizler ve renk kodlarını hex regex ile süzer.</li>
+            <li><strong>Yerel Tarih Güvenliği:</strong> <code>toISOString()</code> kaynaklı UTC -3 saat kaymasını önlemek için yerel <code>YYYY-AA-GG</code> üretilir.</li>
+            <li><strong>Tahmin Mantığı:</strong> <code>getPeriodPrediction()</code> son başlangıca döngü uzunluğunu ekleyip sonraki dönemi ve 14 gün öncesindeki yumurtlama penceresini hesaplar.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Veri Katmanı</span></div>
+  </section>
+
+  <!-- SLAYT 9: AI AGENT & SESLİ KOMUTLAR -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Kod İncelemesi • Yapay Zeka</span><span class="slide-num">09 / 16</span></div>
+      <h2>AI Agent, Tool Calling ve 0-Maliyet Komutlar</h2>
+      <div class="grid-2">
+        <div>
+          <h3>1. Komut Yönlendirici (`js/commands.js`)</h3>
+          <div class="code-box">// Türkçe karakter uyumlu fiil kontrolü (\b yerine özel sınır)
+const NAV_ACTION_PATTERN = /(^|[\s,.'"-])(aç|geç|git|dön)($|[\s,.'"-?!])/i;
+
+// Göreli Türkçe tarih ayrıştırma ("bi hafta önce regl oldum")
+const weekMatch = lower.match(/(\d+|bir|bi|iki|üç)\s*hafta\s*önce/);
+if (weekMatch) {
+  base.setDate(base.getDate() - toNum(weekMatch[1]) * 7);
+  return toLocalIsoDate(base);
+}</div>
+          <p style="margin-top:2mm;">Not/görev ekleme, düzenleme, silme, karakter değiştirme, göreli tarih kaydı ve 13 sayfa arası geçiş <strong>API çağrısı yapmadan</strong> yerelde anında çalışır.</p>
+        </div>
+        <div>
+          <h3>2. Kısa Prompt &amp; Function Calling (`js/agent.js`)</h3>
+          <div class="code-box">function buildSystemPrompt() {
+  return [
+    ego.prompt.slice(0, 180),
+    `Bugün:${todayIso}.`,
+    'Türkçe, sıcak, kısa konuş; emoji/teknik terim kullanma.',
+    'Tıbbi/psikolojik/finansal tavsiye verme.',
+    `AçıkGörev:${openCount},Not:${state.notes.length}`
+  ].join(' ');
+}</div>
+          <p style="margin-top:2mm;">Gemini’ye <code>sayfa_ac</code>, <code>not_ekle</code>, <code>not_sil</code>, <code>gorev_ekle</code>, <code>gorev_tamamla</code>, <code>gorev_sil</code>, <code>regl_kaydi_ekle</code> ve <code>hafizaya_ekle</code> araçları tanımlanır. Ayrıca güncel tarih prompta eklenerek <em>LLM tarih halüsinasyonu</em> engellenir.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>AI Agent &amp; Komutlar</span></div>
+  </section>
+
+  <!-- SLAYT 10: SES & DİNAMİK HALKA -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Kod İncelemesi • Ses &amp; Görsel</span><span class="slide-num">10 / 16</span></div>
+      <h2>Dinamik Halka (`js/orb.js`) ve Ses Motoru (`js/voice.js`)</h2>
+      <div class="grid-2">
+        <div class="card purple">
+          <h3>Canvas Dalga Animasyonu (`orb.js`)</h3>
+          <ul>
+            <li>4 çalışma durumu: <code>idle</code>, <code>listening</code>, <code>thinking</code>, <code>speaking</code>.</li>
+            <li><code>requestAnimationFrame</code> ile her karede 90 noktalı sinüs/kosinüs dalga eğrisi çizilir.</li>
+            <li>Mikrofon veya konuşma ses genliği (<code>audioLevel: 0..1</code>) halkanın titreşimini ve parıltısını canlı büyütür.</li>
+            <li>Aktif Alter Ego rengine göre CSS değişkeni (<code>--accent-red</code>) dinamik güncellenir.</li>
+          </ul>
+        </div>
+        <div class="card pink">
+          <h3>Ses İşleme &amp; Akıllı Temizleme (`voice.js`)</h3>
+          <ul>
+            <li><strong>STT (Konuşmayı Metne Çevirme):</strong> Web Speech API (<code>tr-TR</code>, <code>interimResults: true</code>).</li>
+            <li><strong>Emoji Temizleyici (`stripForSpeech`):</strong> TTS motorunun emojileri sesli okumasını engeller:</li>
+          </ul>
+          <div class="code-box">function stripForSpeech(text) {
+  return String(text || '')
+    .replace(/[*#`_~]/g, '')
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '')
+    .trim();
+}</div>
+          <p style="margin-top:2mm;">Ayrıca tarayıcı otomatik oynatma kilidi (<code>unlockPlayerAudio</code>) kullanıcı tıklamasıyla senkron açılır.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Ses &amp; Görsel Katman</span></div>
+  </section>
+
+  <!-- SLAYT 11: YAŞAM MODÜLLERİ -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Uygulama Modülleri • Yaşam</span><span class="slide-num">11 / 16</span></div>
+      <h2>Kişisel Yaşam &amp; Planlama Modülleri</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Notlarım (`js/notes.js`)</h3>
+          <ul>
+            <li>Kategoriye göre renk şeridi (<em>Genel, Proje, Kişisel, Fikir</em>).</li>
+            <li><strong>Üste Sabitleme (★)</strong> ve anlık arama.</li>
+            <li>Tarayıcı <code>prompt()</code> penceresi olmadan doğrudan form içinde yumuşak düzenleme.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <h3>Hayat Koçum &amp; Ajanda (`js/coach.js`)</h3>
+          <ul>
+            <li>Saate ve seçili duyguya göre kişiselleştirilmiş sıcak karşılama.</li>
+            <li>Günler arası geçişli <strong>saatli Günlük Ajanda</strong> zaman çizelgesi.</li>
+            <li><strong>7 günlük Duygu &amp; Enerji grafiği</strong> + görev filtreleri (<em>Tümü/Açık/Tamamlanan</em>).</li>
+          </ul>
+        </div>
+        <div class="card pink">
+          <h3>Regl Takvimi (`js/period.js`)</h3>
+          <ul>
+            <li>Koyu temaya uyumlu gül kurusu / pastel pembe arayüz.</li>
+            <li><code>conic-gradient</code> döngü günü halkası ve 4 faz öz-bakım önerisi.</li>
+            <li>İnteraktif aylık takvimde kayıtlı, tahmini ve yumurtlama günleri + hızlı semptom etiketleri.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Yaşam Modülleri</span></div>
+  </section>
+
+  <!-- SLAYT 12: ALTER EGO & 3D TAROT -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Uygulama Modülleri • Algoritmalar</span><span class="slide-num">12 / 16</span></div>
+      <h2>20 Soruluk Alter Ego &amp; 22 Kartlı 3D Tarot</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Alter Ego Keşif Testi (`js/alterego_quiz.js`)</h3>
+          <ul>
+            <li><strong>Çok Eksenli Ağırlıklı Puanlama:</strong> 20 soru; 4 eksen (<em>Liderlik, Bilgelik, Cesaret, Yaratıcılık</em>) puanlanır.</li>
+            <li>Yüzdelik dağılım çubukları, <strong>birincil &amp; ikincil karakter</strong> (<em>Nova, Aria, Raven, Lyra</em>), günlük mikro alışkanlık ve <strong>5 aşamalı yol haritası</strong>.</li>
+            <li>Test sırasında <code>Geri</code> ve <code>Baştan Başla</code> kontrolleri; adımları tek tıkla <strong>Hayat Koçum’a aktarma</strong>.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <h3>22 Büyük Arkana 3D Tarot (`js/tarot.js`)</h3>
+          <ul>
+            <li><strong>Fisher-Yates Shuffle (O(n)):</strong> 22×21×20 = <strong>9.240 sıralı kombinasyon</strong>; deste bitene kadar tekrar etmez.</li>
+            <li><strong>Sonlu Durum Makinesi:</strong> <code>idle → shuffling → picking → revealed</code> durumları yarış durumlarını önler.</li>
+            <li>3D yelpaze karıştırma (<code>rotateY(360deg)</code>), kullanıcı kart seçimi, pozisyona özel yorumlar, element sentezi ve <strong>son 5 açılım geçmişi</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Alter Ego &amp; 3D Tarot</span></div>
+  </section>
+
+  <!-- SLAYT 13: BURÇLAR & 6 OYUN -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Uygulama Modülleri • Eğlence</span><span class="slide-num">13 / 16</span></div>
+      <h2>Burçlar &amp; Gökyüzü + 6 Ayrı Oyun Sayfası</h2>
+      <div class="grid-2">
+        <div class="card gold">
+          <h3>Burçlar &amp; Gökyüzü (`js/horoscope.js`)</h3>
+          <ul>
+            <li><strong>Tarih Tabanlı Sabit İndeksleme:</strong> Günlük yorumlar <code>dayOfYear</code>, haftalıklar <code>weekOfYear</code> ile üretilir (0 API maliyeti, gün içi tutarlılık).</li>
+            <li><strong>144 Kombinasyonlu Uyum Motoru:</strong> Element ve açı kurallarıyla dinamik <em>Aşk, Arkadaşlık, İletişim</em> puanları.</li>
+            <li><strong>16 Türkçe Burç Şakası:</strong> *"Mahalle yanarken Akrep/Koç/Başak..."* serisi + tek tıkla <strong>sesli yorum dinleme</strong>.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h3>Oyun Lobisi &amp; 6 Alt Sayfa (`js/games.js`)</h3>
+          <ul>
+            <li>1) <strong>Sayı Tahmin Düellosu</strong> (en az deneme rekoru)</li>
+            <li>2) <strong>Kozmik Hafıza Eşleştirme</strong> (en az hamle rekoru)</li>
+            <li>3) <strong>Mini Bilgi Yarışması</strong> (10 soru, puan rekoru)</li>
+            <li>4) <strong>Hızlı Refleks Testi</strong> (milisaniye ölçer)</li>
+            <li>5) <strong>5 Harfli Kelime Avı</strong> (yeşil/sarı/gri harf değerlendirme)</li>
+            <li>6) <strong>Taş–Kağıt–Makas</strong> (kazanma serisi düellosu)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Burçlar &amp; Oyunlar</span></div>
+  </section>
+
+  <!-- SLAYT 14: 4 ÖZGÜN FARKLILAŞTIRMA MODÜLÜ -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Özgün Özellikler • v1.3</span><span class="slide-num">14 / 16</span></div>
+      <h2>SaMiRa’yı Özgün Kılan 4 Özel Modül</h2>
+      <div class="grid-4">
+        <div class="card green">
+          <h3>Zaman Kapsülü</h3>
+          <p><code>js/capsule.js</code></p>
+          <ul>
+            <li>Geleceğe mektup mühürleme (1 hafta – 1 yıl).</li>
+            <li>Geri sayım bitene kadar kilitli kalır; günü gelince <strong>Bildirim Zili</strong> uyarır.</li>
+            <li>Zümrüt &amp; altın mühür teması.</li>
+          </ul>
+        </div>
+        <div class="card purple">
+          <h3>Rüya Günlüğü</h3>
+          <p><code>js/dreams.js</code></p>
+          <ul>
+            <li>Yazıyla veya sesle rüya kaydı.</li>
+            <li>14 sembolü regex ile otomatik çıkarıp yorumlar ve tekrar sıklığını sayar.</li>
+            <li>Aurora lavanta teması.</li>
+          </ul>
+        </div>
+        <div class="card pink">
+          <h3>Neon Karar Çarkı</h3>
+          <p><code>js/wheel.js</code></p>
+          <ul>
+            <li>HTML5 Canvas dönen çark ve <em>ease-out</em> fizik eğrisi.</li>
+            <li>Hazır şablonlar ve özel seçenekler.</li>
+            <li>Sonucu <code>EmelNeural</code> ile seslendirir.</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>Vizyon Panosu</h3>
+          <p><code>js/vision.js</code></p>
+          <ul>
+            <li>Olumlama, hedef, motto ve hayal kartları.</li>
+            <li>4 gradyan estetik tema.</li>
+            <li>Tek tıkla tüm panoyu sesli okuma.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="highlight" style="margin-top:6mm;">
+        Bu 4 modülün tamamı <strong>js/commands.js</strong> sesli komut yönlendiricisine ve <strong>js/agent.js</strong> yapay zeka <code>sayfa_ac</code> aracına entegre edilmiştir. Ayrıca her biri koyu neon ambiyansı bozmayan özel renk aurasına sahiptir (<code>css/enhancements.css</code>).
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Özgün Modüller</span></div>
+  </section>
+
+  <!-- SLAYT 15: GÜVENLİK DENETİMİ & TESTLER -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Güvenlik &amp; Doğrulama</span><span class="slide-num">15 / 16</span></div>
+      <h2>Güvenlik Mimarisi ve Test Sonuçları</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Uygulanan Güvenlik Önlemleri</h3>
+          <ul>
+            <li><strong>Gizli Anahtar İzolasyonu:</strong> <code>GEMINI_API_KEY</code> sadece <code>.env</code> dosyasında; <code>.gitignore</code> ile GitHub’dan korunur.</li>
+            <li><strong>Path Traversal &amp; Hassas Dosya Engeli:</strong> <code>decodeURIComponent</code> + <code>path.resolve</code> ile <code>.env</code>, <code>server.js</code>, <code>node_modules/</code>, <code>.vs/</code>, <code>tts/</code> erişimleri <code>403 Forbidden</code> ile kesilir.</li>
+            <li><strong>XSS Koruması:</strong> Tüm modüllerde <code>escapeHtml()</code> (<code>&amp; &lt; &gt; " '</code>), <code>safeHexColor()</code> ve ID sanitizasyonu.</li>
+            <li><strong>HTTP Güvenlik Başlıkları:</strong> <code>Content-Security-Policy</code>, <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: no-referrer</code>.</li>
+            <li><strong>Command Injection Koruması:</strong> Piper TTS kabuksuz <code>spawn(..., [args])</code> ile çalışır.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h3>Otomatik Doğrulama Sonuçları</h3>
+          <ul>
+            <li><strong>Sözdizimi Kontrolü:</strong> 21/21 JS dosyası (<code>server.js</code>, <code>sw.js</code>, <code>js/*.js</code>) <code>node --check</code> hatasız.</li>
+            <li><strong>Güvenlik Taraması:</strong> 9/9 hassas yol denemesi engellendi (<code>ALL_PROBES_BLOCKED: true</code>).</li>
+            <li><strong>Yedek XSS Testi:</strong> Zararlı <code>id</code> ve <code>color</code> girdileri başarıyla temizlendi.</li>
+            <li><strong>Algoritma Testleri:</strong> 22 kart tekrarsız Tarot, 20 soruluk Alter Ego, Türkçe göreli tarih ayrıştırma ve sesli gezinme doğrulandı.</li>
+            <li><strong>Sıfır Tehlikeli Sink:</strong> Kod tabanında <code>eval</code>, <code>new Function</code>, <code>document.write</code> yok.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Güvenlik &amp; Test</span></div>
+  </section>
+
+  <!-- SLAYT 16: SONUÇ & GELECEK ÇALIŞMALAR -->
+  <section class="slide">
+    <div>
+      <div class="slide-top"><span class="badge">Sonuç &amp; Gelecek Planı</span><span class="slide-num">16 / 16</span></div>
+      <h2>Sonuç ve Gelecek Sürümler (`v2.0` Yol Haritası)</h2>
+      <div class="grid-2">
+        <div class="card purple">
+          <h3>Elde Edilen Başarılar</h3>
+          <ul>
+            <li>Kullanıcı taslağına birebir sadık, özgün ve estetik bir arayüz geliştirildi.</li>
+            <li>13 modül, doğal Türkçe kadın sesi, sesli gezinme ve düzenleme tek bir modüler mimaride birleştirildi.</li>
+            <li>Hem <strong>PC uygulaması</strong> (<code>SaMiRa-PC-Uygulama.bat</code>) hem <strong>mobil Wi-Fi PWA</strong> (<code>SaMiRa-Mobil-Baslat.bat</code>) olarak çalıştırılabilir hale getirildi.</li>
+          </ul>
+        </div>
+        <div class="card pink">
+          <h3>Gelecek Sürümler (Bitirme II / Ürünleşme)</h3>
+          <ul>
+            <li><strong>Ortak Bağlam Motoru (Context Engine):</strong> Regl fazı + duygu durumu + ajanda yoğunluğunu birleştiren günlük enerji puanı ve <em>“Bunu Neden Önerdim?”</em> (XAI) rozetleri.</li>
+            <li><strong>SQLite / PostgreSQL &amp; Çoklu Kullanıcı:</strong> Şifreli oturum (Argon2/bcrypt), HTTP-only çerez ve bulut senkronizasyonu.</li>
+            <li><strong>Android `.apk` &amp; Windows `.exe`:</strong> Capacitor + GitHub Actions ile mağaza/kurulum paketleri.</li>
+            <li><strong>Tam Çevrimdışı AI (Ollama):</strong> İnternetsiz yerel LLM sohbeti.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="highlight" style="text-align:center; margin-top:6mm;">
+        <strong>Dinlediğiniz İçin Teşekkür Ederim!</strong> &nbsp;|&nbsp; SaMiRa v1.3 &nbsp;|&nbsp; github.com/254212004-create/SaMiRa
+      </div>
+    </div>
+    <div class="slide-foot"><span>SaMiRa — BLG206 Bitirme Projesi-I</span><span>Teşekkürler</span></div>
+  </section>
+
+</body>
+</html>

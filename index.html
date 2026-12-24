@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaMiRa — Kişisel AI Asistanım</title>
+  <meta name="theme-color" content="#ff1e56" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20" />
+  <link rel="stylesheet" href="css/enhancements.css?v=24" />
+</head>
+<body>
+  <!-- Üst Gezinme Çubuğu (Çizimdeki Sol Hamburger + Sağ Profil İkonu) -->
+  <header class="topbar">
+    <button id="btn-menu" class="icon-btn" aria-label="Menüyü Aç" title="Modüller">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+
+    <div id="topbar-status" class="topbar-status hidden">
+      <span class="status-dot"></span>
+      <span id="active-persona-label">SaMiRa</span>
+      <span class="status-sep">•</span>
+      <span id="active-view-label">Ana Sayfa</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-notifications" class="icon-btn notif-btn" aria-label="Hatırlatıcılar" title="Bildirimler">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <span id="notif-badge" class="notif-badge hidden">0</span>
+      </button>
+      <button id="btn-global-mic" class="icon-btn" aria-label="Sesli Komut" title="Sesli Gezinme & Komut">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3" />
+          <path d="M5 10a7 7 0 0 0 14 0" />
+          <line x1="12" y1="17" x2="12" y2="22" />
+          <line x1="8" y1="22" x2="16" y2="22" />
+        </svg>
+      </button>
+      <button id="btn-profile" class="icon-btn" aria-label="Profil ve Ayarlar" title="Profil & Hafıza">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bildirim & Hatırlatıcı Paneli -->
+  <div id="notif-panel" class="notif-panel glass-card hidden">
+    <div class="item-row">
+      <strong>Hatırlatıcılar</strong>
+      <button type="button" id="btn-enable-browser-notif" class="msg-tool-btn">Bildirim İzni</button>
+    </div>
+    <div id="notif-list" class="notif-list"></div>
+  </div>
+
+  <!-- Sol Açılır Alt Menü (Hamburger Drawer) -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <nav id="side-drawer" class="side-drawer" aria-label="Alt Menüler">
+    <div class="drawer-header">
+      <span class="drawer-brand">SaMiRa</span>
+      <button id="btn-close-drawer" class="icon-btn small" aria-label="Menüyü Kapat">✕</button>
+    </div>
+    <ul class="drawer-menu">
+      <li><button class="nav-item active" data-view="home"><span>◎</span> Ana Sayfa</button></li>
+      <li><button class="nav-item" data-view="chat"><span>◈</span> Sohbet</button></li>
+      <li><button class="nav-item" data-view="notes"><span>✎</span> Notlarım</button></li>
+      <li><button class="nav-item" data-view="coach"><span>✦</span> Hayat Koçum</button></li>
+      <li><button class="nav-item" data-view="period"><span>☾</span> Regl Takvimi</button></li>
+      <li><button class="nav-item" data-view="alterego"><span>❖</span> Alter Ego</button></li>
+      <li><button class="nav-item" data-view="fortune"><span>✧</span> Fal Köşesi</button></li>
+      <li><button class="nav-item" data-view="astronomy"><span>★</span> Burçlar & Gökyüzü</button></li>
+      <li><button class="nav-item" data-view="games"><span>◈</span> Oyunlar</button></li>
+      <li><button class="nav-item" data-view="capsule"><span>⧖</span> Zaman Kapsülü</button></li>
+      <li><button class="nav-item" data-view="dreams"><span>☾</span> Rüya Günlüğü</button></li>
+      <li><button class="nav-item" data-view="wheel"><span>◎</span> Karar Çarkı</button></li>
+      <li><button class="nav-item" data-view="vision"><span>✧</span> Vizyon Panosu</button></li>
+    </ul>
+    <div class="drawer-footer">
+      <small id="ai-mode-badge">Mod: Yerel Akıllı Asistan</small>
+    </div>
+  </nav>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="app-main">
+
+    <!-- 1. ANA SAYFA (SaMiRa Dinamik Halka Açılış Ekranı) -->
+    <section id="view-home" class="view active view-home">
+      <div class="home-center">
+        <div class="orb-stage" id="home-orb-trigger" title="SaMiRa ile konuşmak için tıkla">
+          <div class="hud-line hud-line-left"></div>
+          <div class="hud-line hud-line-right"></div>
+          <canvas id="orb-canvas" width="440" height="440"></canvas>
+          <div class="orb-ring orb-ring-outer"></div>
+          <div class="orb-ring orb-ring-inner"></div>
+          <div class="orb-label">
+            <span class="orb-title">SaMiRa</span>
+            <span id="orb-state-text" class="orb-subtitle">Hazır</span>
+          </div>
+        </div>
+        <p id="home-greeting" class="home-greeting">Merhaba, yanında olmaya hazırım.</p>
+      </div>
+
+      <div class="home-bottom">
+        <button id="btn-start" class="btn-pill-cta">Haydi Başlayalım</button>
+        <div id="home-summary-pills" class="home-summary-pills"></div>
+      </div>
+    </section>
+
+    <!-- 2. SOHBET (JARVIS AGENT ÇALIŞMA ALANI) -->
+    <section id="view-chat" class="view view-chat">
+      <div class="chat-shell">
+        <div class="chat-orb-header">
+          <div class="mini-orb-wrap" id="chat-mini-orb" title="Sesli Komut">
+            <div class="mini-orb-ring"></div>
+            <span class="mini-orb-text">SaMiRa</span>
+          </div>
+          <div class="chat-meta">
+            <h2 id="chat-persona-title">SaMiRa</h2>
+            <p id="chat-status-hint">Not ekleyebilir, görev planlayabilir, döngünü takip edebilirim.</p>
+          </div>
+          <button id="btn-voice-help" class="btn-ghost small" title="Sesli Komut Rehberi">Neler Söyleyebilirim?</button>
+          <button id="btn-clear-chat" class="btn-ghost small" title="Sohbeti Temizle">Temizle</button>
+        </div>
+
+        <div id="voice-help-card" class="glass-card voice-help-card hidden">
+          <strong>Sesli & Yazılı Hızlı Komutlar</strong>
+          <div class="voice-help-grid">
+            <span>• "Notlarım'ı aç" / "Burçları aç"</span>
+            <span>• "Alter Ego'ya geç" / "Profilimi aç"</span>
+            <span>• "Not ekle: Sunum fikirleri"</span>
+            <span>• "Notu düzenle: Sunum -&gt; Yeni içerik"</span>
+            <span>• "Görev ekle: Raporu bitir"</span>
+            <span>• "Görevi tamamla: Rapor"</span>
+            <span>• "Bi hafta önce regl oldum"</span>
+            <span>• "Günlük özet"</span>
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip" data-prompt="Bugünkü özetimi ve görevlerimi söyle">Günlük Özet</button>
+          <button class="chip" data-prompt="Not ekle: Bitirme projesi sunumuna hazırlan">Not Ekle</button>
+          <button class="chip" data-prompt="Görev ekle: Akşam 30 dakika yürüyüş yap">Görev Ekle</button>
+          <button class="chip" data-prompt="Bugün biraz yorgunum, beni motive et">Moral Ver</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <form id="chat-form" class="chat-input-bar">
+          <button type="button" id="btn-mic" class="icon-btn mic-btn" aria-label="Sesle Konuş" title="Sesli Giriş (STT)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="22" />
+              <line x1="8" y1="22" x2="16" y2="22" />
+            </svg>
+          </button>
+          <input id="chat-input" type="text" placeholder="SaMiRa'ya bir şey söyle veya komut ver..." autocomplete="off" />
+          <button type="button" id="btn-tts-toggle" class="icon-btn tts-btn active" aria-label="Sesli Yanıt Aç/Kapat" title="Sesli Yanıt (TTS)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M19 5a10 10 0 0 1 0 14" />
+            </svg>
+          </button>
+          <button type="submit" class="btn-send" aria-label="Gönder">Gönder</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. NOTLARIM -->
+    <section id="view-notes" class="view view-panel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Notlarım</h2>
+            <p class="panel-sub">Aklından geçen fikirleri, hatırlatmaları ve küçük anları özenle sakla.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="notes-count-badge" class="tag">0 not</span>
+            <input id="note-search" type="search" class="input-dark" style="min-width:200px;" placeholder="Notlarda ara..." />
+          </div>
+        </div>
+
+        <div id="notes-filter-bar" class="quick-prompts">
+          <button type="button" class="chip active" data-note-filter="Tümü">Tümü</button>
+          <button type="button" class="chip" data-note-filter="Sabitlenenler">★ Sabitlenenler</button>
+          <button type="button" class="chip" data-note-filter="Genel">Genel</button>
+          <button type="button" class="chip" data-note-filter="Proje">Proje</button>
+          <button type="button" class="chip" data-note-filter="Kişisel">Kişisel</button>
+          <button type="button" class="chip" data-note-filter="Fikir">Fikir</button>
+        </div>
+
+        <form id="note-form" class="card glass-card form-grid">
+          <input id="note-title" type="text" class="input-dark" placeholder="Başlık (ör. Bugün aklıma gelen güzel fikir)..." required />
+          <select id="note-tag" class="input-dark">
+            <option value="Genel">Genel</option>
+            <option value="Proje">Proje</option>
+            <option value="Kişisel">Kişisel</option>
+            <option value="Fikir">Fikir</option>
+          </select>
+          <textarea id="note-body" class="input-dark span-2" rows="3" placeholder="Düşüncelerini özgürce yaz..." required></textarea>
+          <div class="span-2" style="display:flex; gap:10px;">
+            <button id="note-submit-btn" type="submit" class="btn-primary" style="flex:1;">Notu Kaydet</button>
+            <button id="note-cancel-edit" type="button" class="btn-ghost hidden">Vazgeç</button>
+          </div>
+        </form>
+        <div id="notes-list" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. HAYAT KOÇUM & AJANDA -->
+    <section id="view-coach" class="view view-panel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Hayat Koçum & Ajanda</h2>
+            <p class="panel-sub">Günün ritmini, saatli planlarını ve hedeflerini sakinlikle yönet.</p>
+          </div>
+          <div class="progress-badge">
+            <span id="coach-progress-text">%0 Tamamlandı</span>
+          </div>
+        </div>
+
+        <!-- Kişisel & İnsancıl Karşılama Kartı -->
+        <div id="coach-greeting-card" class="card glass-card coach-greeting-card"></div>
+
+        <div class="progress-bar-track"><div id="coach-progress-fill" class="progress-bar-fill"></div></div>
+
+        <!-- Günlük Duygu Durumu Takibi -->
+        <div class="card glass-card">
+          <div class="item-row">
+            <strong>Bugün kendini nasıl hissediyorsun?</strong>
+            <small class="panel-sub" id="mood-today-label">Henüz seçilmedi</small>
+          </div>
+          <div class="mood-selector" id="mood-selector">
+            <button type="button" class="chip mood-btn" data-mood="harika" data-label="Harika">✦ Harika</button>
+            <button type="button" class="chip mood-btn" data-mood="odakli" data-label="Odaklı">◈ Odaklı</button>
+            <button type="button" class="chip mood-btn" data-mood="sakin" data-label="Sakin">☾ Sakin</button>
+            <button type="button" class="chip mood-btn" data-mood="yorgun" data-label="Yorgun">◎ Yorgun</button>
+            <button type="button" class="chip mood-btn" data-mood="stresli" data-label="Stresli">⚡ Stresli</button>
+          </div>
+          <div id="mood-history" class="memory-chips" style="margin-top:10px;"></div>
+          <div id="mood-chart-container" class="mood-chart-grid"></div>
+        </div>
+
+        <!-- Günlük Ajanda / Saatli Planlayıcı -->
+        <div class="card glass-card agenda-card">
+          <div class="agenda-header">
+            <div>
+              <h3>Günlük Ajanda</h3>
+              <small id="agenda-day-label" class="panel-sub">Bugün</small>
+            </div>
+            <div class="agenda-nav">
+              <button type="button" id="agenda-prev-day" class="icon-btn small" aria-label="Önceki Gün">‹</button>
+              <button type="button" id="agenda-today-btn" class="btn-ghost mini-btn">Bugün</button>
+              <button type="button" id="agenda-next-day" class="icon-btn small" aria-label="Sonraki Gün">›</button>
+              <input id="agenda-date-picker" type="date" class="input-dark agenda-date-input" />
+            </div>
+          </div>
+
+          <form id="agenda-form" class="agenda-form">
+            <input id="agenda-time" type="time" class="input-dark agenda-time-input" value="10:00" required />
+            <input id="agenda-title" type="text" class="input-dark" placeholder="Saatli plan (ör. Ders çalış, yürüyüş, buluşma)..." required />
+            <input id="agenda-note" type="text" class="input-dark" placeholder="Kısa not (isteğe bağlı)" />
+            <button type="submit" class="btn-primary">Ajandaya Ekle</button>
+          </form>
+
+          <div id="agenda-list" class="agenda-timeline"></div>
+        </div>
+
+        <!-- Görevler & Hedefler -->
+        <div class="item-row" style="flex-wrap:wrap; gap:10px;">
+          <h3>Görevlerim & Hedeflerim</h3>
+          <div id="task-filter-bar" class="quick-prompts">
+            <button type="button" class="chip active" data-task-filter="all">Tümü</button>
+            <button type="button" class="chip" data-task-filter="open">Açık</button>
+            <button type="button" class="chip" data-task-filter="done">Tamamlanan</button>
+          </div>
+        </div>
+
+        <form id="task-form" class="card glass-card inline-form">
+          <input id="task-title" type="text" class="input-dark" placeholder="Yeni bir görev veya küçük hedef ekle..." required />
+          <select id="task-category" class="input-dark">
+            <option value="Günlük">Günlük</option>
+            <option value="Eğitim">Eğitim</option>
+            <option value="Sağlık">Sağlık</option>
+            <option value="Hedef">Hedef</option>
+          </select>
+          <button id="task-submit-btn" type="submit" class="btn-primary">Ekle</button>
+          <button id="task-cancel-edit" type="button" class="btn-ghost hidden">Vazgeç</button>
+        </form>
+        <div id="tasks-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. REGL TAKVİMİ (KADINSI GÜL KURUSU / PEMBE TEMA) -->
+    <section id="view-period" class="view view-panel period-theme">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2 class="period-heading">Regl Takvimi</h2>
+            <p class="panel-sub">Döngü fazını, takvimini ve günlük hislerini nazikçe takip et. (Bilgilendirme amaçlıdır, tıbbi teşhis yerine geçmez.)</p>
+          </div>
+          <span class="period-pill">☾ Döngü Takibi</span>
+        </div>
+
+        <!-- Döngü Fazı & Öz-Bakım Kartı -->
+        <div id="period-phase-hero" class="card glass-card period-hero-card"></div>
+
+        <!-- Özet Kutuları -->
+        <div class="stats-row" id="period-summary"></div>
+
+        <!-- İnteraktif Aylık Takvim -->
+        <div class="card glass-card period-cal-card">
+          <div class="period-cal-header">
+            <button type="button" id="period-prev-month" class="icon-btn small period-nav-btn" aria-label="Önceki Ay">‹</button>
+            <strong id="period-cal-title">Aralık 2026</strong>
+            <button type="button" id="period-next-month" class="icon-btn small period-nav-btn" aria-label="Sonraki Ay">›</button>
+          </div>
+          <div id="period-cal-grid" class="period-cal-grid"></div>
+          <div class="period-legend">
+            <span><i class="dot dot-period"></i> Kayıtlı Regl</span>
+            <span><i class="dot dot-predicted"></i> Tahmini Sonraki</span>
+            <span><i class="dot dot-ovulation"></i> Yumurtlama Penceresi</span>
+          </div>
+        </div>
+
+        <!-- Kayıt Formu & Hızlı Semptom Etiketleri -->
+        <form id="period-form" class="card glass-card period-form-card form-grid">
+          <label class="field-label">Başlangıç Tarihi
+            <input id="period-start" type="date" class="input-dark period-input" required />
+          </label>
+          <label class="field-label">Ortalama Döngü (Gün)
+            <input id="period-cycle-len" type="number" class="input-dark period-input" min="20" max="45" value="28" required />
+          </label>
+          <div class="span-2">
+            <small class="field-label" style="margin-bottom:6px;">Hızlı His / Semptom Seçimi</small>
+            <div id="period-symptom-chips" class="period-chips"></div>
+          </div>
+          <input id="period-symptom" type="text" class="input-dark period-input span-2" placeholder="Not / semptom (ör. hafif ağrı, yorgunluk)..." />
+          <button type="submit" class="btn-period-primary span-2">❀ Döngü Kaydı Ekle</button>
+        </form>
+
+        <div id="period-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 6. ALTER EGO -->
+    <section id="view-alterego" class="view view-panel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Alter Ego Sistemi</h2>
+            <p class="panel-sub">Kişilik testini çözerek sana özel karakteri ve yol haritasını oluştur ya da manuel ekle.</p>
+          </div>
+          <button id="btn-start-ego-quiz" type="button" class="btn-pill-cta small-cta">Karakter Testi</button>
+        </div>
+
+        <!-- Alter Ego Keşif Testi & Yol Haritası -->
+        <div id="ego-quiz-card" class="card glass-card">
+          <div id="ego-quiz-intro">
+            <div class="item-row">
+              <div>
+                <h3>Alter Ego Gelişmiş Keşif Testi & 5 Aşamalı Yol Haritası</h3>
+                <p class="panel-sub">20 derinlemesine soruyu yanıtla; çok eksenli kişilik analizini, ikincil enerjini ve 5 aşamalı gelişim yol haritanı oluşturalım.</p>
+              </div>
+              <span class="tag">20 Soru</span>
+            </div>
+            <button id="btn-begin-ego-quiz" type="button" class="btn-primary" style="margin-top: 12px;">Testi Başlat</button>
+          </div>
+
+          <div id="ego-quiz-stage" class="hidden">
+            <div class="item-row">
+              <strong id="ego-quiz-progress">Soru 1 / 20</strong>
+              <div style="display:flex; gap:8px;">
+                <button id="btn-ego-quiz-back" type="button" class="btn-ghost">Geri</button>
+                <button id="btn-ego-quiz-restart" type="button" class="btn-ghost">Baştan Başla</button>
+              </div>
+            </div>
+            <div class="progress-bar-track" style="margin: 10px 0 14px;">
+              <div id="ego-quiz-bar" class="progress-bar-fill"></div>
+            </div>
+            <h3 id="ego-quiz-question" class="quiz-question"></h3>
+            <div id="ego-quiz-options" class="quiz-options"></div>
+          </div>
+
+          <div id="ego-roadmap-stage" class="hidden"></div>
+        </div>
+
+        <form id="alterego-form" class="card glass-card form-grid">
+          <input id="ego-name" type="text" class="input-dark" placeholder="Karakter adı (ör. Nova, Bilge Mentor)..." required />
+          <input id="ego-color" type="color" class="input-dark color-input" value="#ff1e56" title="Halka Vurgu Rengi" />
+          <textarea id="ego-prompt" class="input-dark span-2" rows="2" placeholder="Kişilik tarifi (ör. Enerjik, esprili ve destekleyici bir yakın arkadaş gibi konuş)..." required></textarea>
+          <button type="submit" class="btn-primary span-2">Karakteri Oluştur</button>
+        </form>
+        <div id="alterego-list" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. FAL KÖŞESİ (22 BÜYÜK ARKANA • 3D İNTERAKTİF TAROT) -->
+    <section id="view-fortune" class="view view-panel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Fal Köşesi — 22 Büyük Arkana Tarot</h2>
+            <p class="panel-sub">Desteyi kar, 3D açılan kartlardan sezgilerinle kendi 3 kartını seç (9.240 benzersiz kombinasyon).</p>
+          </div>
+          <span id="tarot-deck-counter" class="tag">22 Büyük Arkana</span>
+        </div>
+        <div class="card glass-card center-card tarot-stage-card">
+          <button id="btn-draw-tarot" class="btn-pill-cta">✦ Desteyi Kar & 3 Kart Seç</button>
+          <p id="tarot-status-text" class="tarot-status-text">Niyetini tut ve desteyi karmak için butona dokun.</p>
+          <div id="tarot-fan-spread" class="tarot-fan-spread hidden"></div>
+          <div id="tarot-cards-stage" class="tarot-cards-grid"></div>
+          <div id="tarot-summary" class="tarot-result hidden"></div>
+        </div>
+
+        <div class="card glass-card tarot-history-card">
+          <h4>Son Açılımlar</h4>
+          <div id="tarot-history-list" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. BURÇLAR & GÖKYÜZÜ (GÜNLÜK/HAFTALIK YORUM, UYUM & BURÇ ŞAKALARI) -->
+    <section id="view-astronomy" class="view view-panel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Burçlar & Gökyüzü</h2>
+            <p class="panel-sub">Günlük & haftalık burç yorumları, burç uyum hesaplayıcı ve günün burç şakaları.</p>
+          </div>
+          <div class="tab-pills">
+            <button type="button" class="chip active" data-horoscope-tab="daily">Günlük Yorum</button>
+            <button type="button" class="chip" data-horoscope-tab="weekly">Haftalık Yorum</button>
+          </div>
+        </div>
+
+        <div id="astronomy-moon" class="card glass-card"></div>
+
+        <!-- 12 Burç Seçici -->
+        <div id="zodiac-grid" class="zodiac-grid"></div>
+
+        <!-- Seçili Burç Yorumu -->
+        <div id="horoscope-reading" class="card glass-card"></div>
+
+        <!-- Günlük Burç Şakaları (Mizah Köşesi) -->
+        <div class="card glass-card joke-card">
+          <div class="item-row">
+            <div>
+              <h3>✦ Günün Burç Şakası</h3>
+              <small class="panel-sub">Mahalle yanarken burçlar ne yapar?</small>
+            </div>
+            <span id="zodiac-joke-sign" class="tag">Akrep</span>
+          </div>
+          <p id="zodiac-joke-text" class="joke-text"></p>
+          <button type="button" id="btn-next-joke" class="btn-ghost">Başka Burç Şakası Getir</button>
+        </div>
+
+        <!-- Burçlar Arası Uyum Hesaplayıcı -->
+        <div class="card glass-card">
+          <h3>♥ Burç Uyum Hesaplayıcı</h3>
+          <p class="panel-sub">İki burç seç; aşk, arkadaşlık ve iletişim uyumunu hemen analiz edelim.</p>
+          <div class="inline-form" style="margin-top:12px;">
+            <select id="compat-sign-a" class="input-dark"></select>
+            <select id="compat-sign-b" class="input-dark"></select>
+            <button type="button" id="btn-calc-compat" class="btn-primary">Uyumu Hesapla</button>
+          </div>
+          <div id="compat-result" class="compat-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. OYUNLAR (6 OYUN — SAYFA SAYFA HUB) -->
+    <section id="view-games" class="view view-panel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Oyunlar</h2>
+            <p class="panel-sub">Bir oyun seç ve kendi ekranında oyna. En iyi skorların otomatik kaydedilir.</p>
+          </div>
+          <span class="tag">6 Oyun</span>
+        </div>
+
+        <!-- Oyun Seçim Lobisi -->
+        <div id="games-hub" class="games-hub-grid">
+          <button type="button" class="game-hub-card" data-open-game="guess">
+            <span class="game-hub-icon">◎</span>
+            <strong>Sayı Tahmin Düellosu</strong>
+            <small class="panel-sub">1–100 arası gizli sayıyı en az denemede bul.</small>
+            <span id="hub-guess-best" class="tag">Rekor: —</span>
+          </button>
+
+          <button type="button" class="game-hub-card" data-open-game="memory">
+            <span class="game-hub-icon">❖</span>
+            <strong>Kozmik Hafıza</strong>
+            <small class="panel-sub">Eşleşen sembolleri en az hamlede yakala.</small>
+            <span id="hub-memory-best" class="tag">Rekor: —</span>
+          </button>
+
+          <button type="button" class="game-hub-card" data-open-game="quiz">
+            <span class="game-hub-icon">✦</span>
+            <strong>Mini Bilgi Yarışması</strong>
+            <small class="panel-sub">Burçlar, Tarot ve Gökyüzü üzerine 10 soru.</small>
+            <span id="hub-quiz-best" class="tag">Rekor: —</span>
+          </button>
+
+          <button type="button" class="game-hub-card" data-open-game="reflex">
+            <span class="game-hub-icon">⚡</span>
+            <strong>Hızlı Refleks Testi</strong>
+            <small class="panel-sub">Halka yeşile döndüğü an dokun, hızını ölç.</small>
+            <span id="hub-reflex-best" class="tag">Rekor: —</span>
+          </button>
+
+          <button type="button" class="game-hub-card" data-open-game="word">
+            <span class="game-hub-icon">✎</span>
+            <strong>5 Harfli Kelime Avı</strong>
+            <small class="panel-sub">Gizli Türkçe kelimeyi 6 denemede çöz.</small>
+            <span id="hub-word-wins" class="tag">Kazanma: 0</span>
+          </button>
+
+          <button type="button" class="game-hub-card" data-open-game="rps">
+            <span class="game-hub-icon">☾</span>
+            <strong>Taş – Kağıt – Makas</strong>
+            <small class="panel-sub">SaMiRa’ya karşı kazanma serisi yap.</small>
+            <span id="hub-rps-best" class="tag">En İyi Seri: 0</span>
+          </button>
+        </div>
+
+        <!-- Seçilen Oyunun Kendi Sayfası -->
+        <div id="games-stage" class="hidden">
+          <div class="game-stage-bar">
+            <button type="button" id="btn-games-back" class="btn-ghost">← Oyunlara Dön</button>
+            <h3 id="game-stage-title">Oyun</h3>
+          </div>
+
+          <!-- 1. Sayı Tahmin -->
+          <div id="game-panel-guess" class="card glass-card game-panel">
+            <div class="item-row">
+              <strong>1 ile 100 arasında bir sayı tuttum</strong>
+              <span id="guess-best" class="tag">Rekor: —</span>
+            </div>
+            <div class="inline-form" style="margin-top:12px;">
+              <input id="guess-input" type="number" min="1" max="100" class="input-dark" placeholder="1 - 100" />
+              <button id="btn-guess" class="btn-primary">Tahmin Et</button>
+              <button id="btn-guess-reset" class="btn-ghost">Yenile</button>
+            </div>
+            <p id="guess-feedback" class="game-feedback">Tahminini yazarak başla!</p>
+          </div>
+
+          <!-- 2. Kozmik Hafıza -->
+          <div id="game-panel-memory" class="card glass-card game-panel">
+            <div class="item-row">
+              <span>Hamle: <strong id="memory-moves">0</strong></span>
+              <span id="memory-best" class="tag">Rekor: —</span>
+            </div>
+            <div id="memory-board" class="memory-board"></div>
+            <p id="memory-status" class="game-feedback"></p>
+            <button id="btn-memory-reset" class="btn-ghost" style="margin-top: 10px;">Yeni Oyun</button>
+          </div>
+
+          <!-- 3. Mini Bilgi Yarışması -->
+          <div id="game-panel-quiz" class="card glass-card game-panel">
+            <div class="item-row" style="flex-wrap:wrap; gap:8px;">
+              <span class="panel-sub">Burçlar, Tarot ve Gökyüzü üzerine 10 hızlı soru.</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span id="quiz-best" class="tag">Rekor: —</span>
+                <button type="button" id="btn-game-quiz-start" class="btn-primary">Başlat</button>
+              </div>
+            </div>
+            <h4 id="game-quiz-question" style="margin:14px 0 10px;"></h4>
+            <div id="game-quiz-options" class="quiz-options"></div>
+            <p id="game-quiz-feedback" class="game-feedback"></p>
+          </div>
+
+          <!-- 4. Hızlı Refleks Testi -->
+          <div id="game-panel-reflex" class="card glass-card game-panel center-card">
+            <span id="reflex-best" class="tag">Rekor: —</span>
+            <button type="button" id="reflex-pad" class="reflex-pad idle">Başlamak İçin Dokun</button>
+            <p id="reflex-feedback" class="game-feedback">Halka yeşile döndüğü anda tıkla!</p>
+          </div>
+
+          <!-- 5. 5 Harfli Kelime Avı -->
+          <div id="game-panel-word" class="card glass-card game-panel">
+            <div class="item-row">
+              <span class="panel-sub">6 denemede gizli 5 harfli kelimeyi bul.</span>
+              <span id="word-wins" class="tag">Kazanma: 0</span>
+            </div>
+            <div id="word-board" class="word-board"></div>
+            <form id="word-form" class="inline-form" style="margin-top:12px;">
+              <input id="word-input" type="text" maxlength="5" class="input-dark" placeholder="5 harfli kelime..." autocomplete="off" />
+              <button type="submit" class="btn-primary">Dene</button>
+              <button type="button" id="btn-word-reset" class="btn-ghost">Yeni Kelime</button>
+            </form>
+            <p id="word-feedback" class="game-feedback"></p>
+          </div>
+
+          <!-- 6. Taş – Kağıt – Makas -->
+          <div id="game-panel-rps" class="card glass-card game-panel center-card">
+            <div class="item-row" style="width:100%;">
+              <span>Güncel Seri: <strong id="rps-streak">0</strong></span>
+              <span id="rps-best" class="tag">En İyi Seri: 0</span>
+            </div>
+            <div class="rps-choices">
+              <button type="button" class="rps-btn" data-rps="tas">✊ Taş</button>
+              <button type="button" class="rps-btn" data-rps="kagit">✋ Kağıt</button>
+              <button type="button" class="rps-btn" data-rps="makas">✌ Makas</button>
+            </div>
+            <p id="rps-feedback" class="game-feedback">Hamleni seç ve SaMiRa’ya meydan oku!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. ZAMAN KAPSÜLÜ (GELECEĞE MEKTUP) -->
+    <section id="view-capsule" class="view view-panel theme-capsule">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Zaman Kapsülü</h2>
+            <p class="panel-sub">Gelecekteki kendine mektup yazıp mühürle; günü geldiğinde SaMiRa kilidini açsın.</p>
+          </div>
+          <span id="capsule-stats" class="tag">0 kapsül</span>
+        </div>
+
+        <form id="capsule-form" class="card glass-card form-grid">
+          <input id="capsule-title" type="text" class="input-dark" placeholder="Mektup başlığı (ör. 1 Ay Sonraki Ben)..." required />
+          <label class="field-label">Açılış Tarihi
+            <input id="capsule-date" type="date" class="input-dark" required />
+          </label>
+          <div class="span-2 quick-prompts">
+            <button type="button" class="chip" data-cap-days="7">1 Hafta Sonra</button>
+            <button type="button" class="chip" data-cap-days="30">1 Ay Sonra</button>
+            <button type="button" class="chip" data-cap-days="180">6 Ay Sonra</button>
+            <button type="button" class="chip" data-cap-days="365">1 Yıl Sonra</button>
+          </div>
+          <textarea id="capsule-body" class="input-dark span-2" rows="4" placeholder="Gelecekteki kendine ne söylemek, neyi hatırlatmak istersin?" required></textarea>
+          <button type="submit" class="btn-primary span-2">Mektubu Mühürle</button>
+        </form>
+
+        <div id="capsule-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 11. RÜYA GÜNLÜĞÜ & SEMBOL AVCISI -->
+    <section id="view-dreams" class="view view-panel theme-dreams">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Rüya Günlüğü</h2>
+            <p class="panel-sub">Rüyanı yaz ya da sesle anlat; SaMiRa sembolleri yakalayıp yorumlasın.</p>
+          </div>
+          <button type="button" id="btn-dream-mic" class="btn-ghost">Sesle Anlat</button>
+        </div>
+
+        <div class="card glass-card">
+          <strong style="font-size:13px;">Tekrar Eden Rüya Sembolleri</strong>
+          <div id="dream-symbol-stats" class="memory-chips" style="margin-top:8px;"></div>
+        </div>
+
+        <form id="dream-form" class="card glass-card form-grid">
+          <input id="dream-title" type="text" class="input-dark span-2" placeholder="Rüya başlığı (ör. Uçan Mavi Kuş)..." required />
+          <textarea id="dream-body" class="input-dark span-2" rows="3" placeholder="Rüyanda neler gördün, nasıl hissettin?" required></textarea>
+          <button type="submit" class="btn-primary span-2">Rüyayı Kaydet & Sembolleri Çöz</button>
+        </form>
+
+        <div id="dream-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 12. NEON KARAR ÇARKI -->
+    <section id="view-wheel" class="view view-panel theme-wheel">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Karar Çarkı</h2>
+            <p class="panel-sub">Kararsız mı kaldın? Seçeneklerini ekle, çarkı çevir ve SaMiRa seçsin.</p>
+          </div>
+          <div class="tab-pills">
+            <button type="button" class="chip" data-wheel-preset="activity">Bugün Ne Yapsam?</button>
+            <button type="button" class="chip" data-wheel-preset="food">Ne Yesem?</button>
+            <button type="button" class="chip" data-wheel-preset="movie">Ne İzlesem?</button>
+          </div>
+        </div>
+
+        <div class="card glass-card center-card wheel-stage-card">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <canvas id="wheel-canvas" width="320" height="320"></canvas>
+          </div>
+          <button type="button" id="btn-wheel-spin" class="btn-pill-cta">Çarkı Çevir</button>
+          <p id="wheel-result" class="wheel-result">Seçeneklerini kontrol edip çarkı çevir!</p>
+        </div>
+
+        <div class="card glass-card">
+          <form id="wheel-add-form" class="inline-form">
+            <input id="wheel-new-option" type="text" class="input-dark" placeholder="Yeni seçenek ekle..." required />
+            <button type="submit" class="btn-primary">Ekle</button>
+          </form>
+          <div id="wheel-options-list" class="memory-chips" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. KİŞİSEL MANİFESTO & VİZYON PANOSU -->
+    <section id="view-vision" class="view view-panel theme-vision">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div>
+            <h2>Vizyon Panosu & Olumlamalar</h2>
+            <p class="panel-sub">Mottolarını, hayallerini ve günlük olumlamalarını bir araya getir.</p>
+          </div>
+          <button type="button" id="btn-vision-speak-all" class="btn-pill-cta small-cta">Sesli Oku</button>
+        </div>
+
+        <form id="vision-form" class="card glass-card form-grid">
+          <select id="vision-category" class="input-dark">
+            <option value="Olumlama">Olumlama</option>
+            <option value="Hedef">Hedef</option>
+            <option value="Motto">Motto</option>
+            <option value="Hayal">Hayal</option>
+          </select>
+          <select id="vision-theme" class="input-dark">
+            <option value="crimson">Kızıl – Mor</option>
+            <option value="rose">Pembe – Lila</option>
+            <option value="cosmic">Kozmik Mavi</option>
+            <option value="gold">Altın – Kızıl</option>
+          </select>
+          <textarea id="vision-text" class="input-dark span-2" rows="2" placeholder="Kendine hatırlatmak istediğin güçlü cümle..." required></textarea>
+          <button type="submit" class="btn-primary span-2">Panoya Ekle</button>
+        </form>
+
+        <div id="vision-grid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sağ Üst Profil / Hafıza / API Ayarları Modalı -->
+  <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-card glass-card">
+      <div class="drawer-header">
+        <h3 id="profile-modal-title">Profil, Hafıza & Ayarlar</h3>
+        <button id="btn-close-profile" class="icon-btn small" aria-label="Kapat">✕</button>
+      </div>
+
+      <form id="profile-form" class="form-grid" style="margin-top: 12px;">
+        <label class="field-label span-2">Adın (SaMiRa sana böyle hitap eder)
+          <input id="pref-name" type="text" class="input-dark" placeholder="Örn: Edanur" />
+        </label>
+        <label class="field-label span-2">İlgi Alanların / Tercihlerin (Kalıcı Hafıza)
+          <textarea id="pref-memory" class="input-dark" rows="3" placeholder="Örn: Astronomiyi severim, kahve içmeyi severim, yazılım öğrencisiyim..."></textarea>
+        </label>
+        <p class="panel-sub span-2" id="api-code-status-note">SaMiRa v1.2 • Verilerin tarayıcında saklanır, aşağıdan JSON olarak yedekleyebilirsin.</p>
+        <button type="submit" class="btn-primary span-2">Bilgileri Kaydet</button>
+      </form>
+
+      <div class="backup-actions">
+        <button type="button" id="btn-export-backup" class="btn-ghost">Verileri Yedekle (JSON)</button>
+        <label class="btn-ghost" style="cursor:pointer;">
+          Yedekten Geri Yükle
+          <input id="input-import-backup" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button type="button" id="btn-install-pwa" class="btn-primary hidden">Uygulama Olarak Yükle</button>
+      </div>
+
+      <p class="panel-sub" style="margin-top:10px; line-height:1.5;">
+        <strong>PC Uygulaması:</strong> Klasördeki <code>SaMiRa-PC-Uygulama.bat</code> dosyasını çalıştır.<br />
+        <strong>Mobil (Aynı Wi-Fi):</strong> <code>SaMiRa-Mobil-Baslat.bat</code> dosyasını açıp ekrandaki adresi telefonunda aç ve <em>Ana Ekrana Ekle</em> seç.
+      </p>
+
+      <div class="memory-chips-wrap">
+        <h4>SaMiRa'nın Hatırladığı Detaylar</h4>
+        <div id="learned-memories" class="memory-chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=20"></script>
+  <script src="js/store.js?v=23"></script>
+  <script src="js/orb.js?v=20"></script>
+  <script src="js/voice.js?v=20"></script>
+  <script src="js/commands.js?v=23"></script>
+  <script src="js/agent.js?v=23"></script>
+  <script src="js/notes.js?v=20"></script>
+  <script src="js/coach.js?v=20"></script>
+  <script src="js/period.js?v=20"></script>
+  <script src="js/tarot.js?v=20"></script>
+  <script src="js/horoscope.js?v=20"></script>
+  <script src="js/games.js?v=22"></script>
+  <script src="js/capsule.js?v=23"></script>
+  <script src="js/dreams.js?v=23"></script>
+  <script src="js/wheel.js?v=23"></script>
+  <script src="js/vision.js?v=23"></script>
+  <script src="js/notifications.js?v=23"></script>
+  <script src="js/alterego_quiz.js?v=20"></script>
+  <script src="js/modules.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.env
+js/config.local.js
+node_modules/
+tts/
+usage.json
+.vs/
+docs/SaMiRa_Sunum_Hazirlik_ve_Soru_Cevap_Rehberi.*
+

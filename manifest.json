@@ -1,0 +1,18 @@
+{
+  "name": "SaMiRa — Kişisel AI Asistanım",
+  "short_name": "SaMiRa",
+  "description": "Sesli komut, notlar, ajanda, regl takvimi, alter ego, tarot ve burçlar tek uygulamada.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050508",
+  "theme_color": "#ff1e56",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+/* SaMiRa v1.2 Modüler Ek Stiller (css/enhancements.css) */
+
+/* Üst Bar Bildirim Rozeti & Paneli */
+.notif-btn {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(255, 30, 86, 0.7);
+}
+
+.notif-panel {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  width: min(330px, calc(100vw - 32px));
+  z-index: 75;
+  padding: 14px;
+  border-color: rgba(255, 30, 86, 0.35);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.notif-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.notif-item:hover {
+  border-color: var(--accent-red);
+  background: rgba(255, 30, 86, 0.12);
+}
+
+/* Ana Sayfa Sade Özet Hapları */
+.home-bottom {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.home-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 14, 28, 0.65);
+  color: #ded8ef;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+
+.home-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-purple);
+}
+
+.home-pill.pink {
+  border-color: rgba(255, 148, 196, 0.38);
+  color: #ffd7e8;
+}
+
+/* Sohbet Komut Rehberi & Mesaj Aksiyonları */
+.voice-help-card {
+  padding: 12px 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #e6dff5;
+  border-color: rgba(138, 43, 226, 0.4);
+}
+
+.voice-help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px 14px;
+  margin-top: 8px;
+}
+
+.msg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.msg-tools {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.msg-tool-btn {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e5dcf5;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.msg-tool-btn:hover {
+  border-color: var(--accent-red);
+}
+
+/* Tarot Açılım Geçmişi */
+.tarot-history-card {
+  text-align: left;
+  width: 100%;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.history-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Haftalık Duygu & Enerji Mini Grafiği */
+.mood-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 92px;
+  margin-top: 14px;
+  padding: 8px 6px 2px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.mood-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.mood-bar-fill {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--accent-grad);
+  min-height: 8px;
+  transition: height 0.3s ease;
+}
+
+.mood-bar-fill.empty {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mood-bar-col small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Oyunlar 6 Kartlı Lobi & Ayrı Oyun Sayfaları */
+.games-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.game-hub-card {
+  text-align: left;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-hub-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-red);
+  box-shadow: 0 10px 26px rgba(255, 30, 86, 0.22);
+}
+
+.game-hub-icon {
+  font-size: 28px;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.game-stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.game-panel {
+  display: none;
+}
+
+.game-panel.active {
+  display: block;
+}
+
+.game-panel.center-card.active {
+  display: flex;
+}
+
+/* Refleks Oyunu */
+.reflex-pad {
+  width: min(260px, 72vw);
+  height: min(260px, 72vw);
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.reflex-pad.idle {
+  background: linear-gradient(135deg, #2b1055, #8a2be2);
+}
+
+.reflex-pad.waiting {
+  background: linear-gradient(135deg, #8e0e00, #ff1e56);
+  box-shadow: 0 0 36px rgba(255, 30, 86, 0.5);
+}
+
+.reflex-pad.go {
+  background: linear-gradient(135deg, #00b09b, #38ef7d);
+  box-shadow: 0 0 46px rgba(56, 239, 125, 0.7);
+  transform: scale(1.04);
+}
+
+/* 5 Harfli Kelime Avı */
+.word-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  align-items: center;
+}
+
+.word-row {
+  display: grid;
+  grid-template-columns: repeat(5, 48px);
+  gap: 8px;
+}
+
+.word-cell {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.word-cell.correct {
+  background: rgba(56, 239, 125, 0.45);
+  border-color: #38ef7d;
+}
+
+.word-cell.present {
+  background: rgba(255, 209, 102, 0.4);
+  border-color: #ffd166;
+}
+
+.word-cell.absent {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+/* Taş – Kağıt – Makas */
+.rps-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.rps-btn {
+  padding: 16px 26px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 30, 86, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.rps-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-red);
+  background: linear-gradient(135deg, rgba(255, 30, 86, 0.25), rgba(138, 43, 226, 0.28));
+}
+
+/* ============================================
+   4 Özgün Modül İçin Koyu Neon Ambiyans Temaları
+   ============================================ */
+
+/* Zaman Kapsülü — Gece Mavisi, Zümrüt & Altın Mühür */
+.theme-capsule {
+  background: radial-gradient(circle at 15% 22%, rgba(56, 239, 125, 0.14), transparent 46%),
+              radial-gradient(circle at 86% 78%, rgba(255, 209, 102, 0.14), transparent 48%),
+              radial-gradient(circle at 50% 50%, rgba(106, 17, 203, 0.12), transparent 60%);
+}
+
+.theme-capsule h2 {
+  background: linear-gradient(135deg, #ffe29a, #38ef7d, #70e1f5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-capsule .glass-card {
+  border-color: rgba(112, 225, 245, 0.24);
+  background: linear-gradient(145deg, rgba(16, 28, 36, 0.78), rgba(22, 16, 38, 0.8));
+}
+
+.theme-capsule .chip:hover {
+  background: linear-gradient(135deg, rgba(56, 239, 125, 0.28), rgba(255, 209, 102, 0.24));
+  border-color: #38ef7d;
+}
+
+.capsule-card.locked {
+  border-left: 3.5px solid #ffd166;
+  background: linear-gradient(135deg, rgba(56, 32, 72, 0.72), rgba(18, 22, 38, 0.85));
+  box-shadow: 0 8px 26px rgba(255, 209, 102, 0.1);
+}
+
+.capsule-card.unlocked {
+  border-left: 3.5px solid #38ef7d;
+  background: linear-gradient(135deg, rgba(14, 52, 44, 0.76), rgba(22, 18, 42, 0.84));
+  box-shadow: 0 0 28px rgba(56, 239, 125, 0.22);
+}
+
+/* Rüya Günlüğü — Aurora Lavanta, Gece İndigosu & Yıldız Tozu */
+.theme-dreams {
+  background: radial-gradient(circle at 20% 18%, rgba(192, 132, 252, 0.2), transparent 48%),
+              radial-gradient(circle at 82% 28%, rgba(96, 165, 250, 0.16), transparent 46%),
+              radial-gradient(circle at 50% 85%, rgba(244, 114, 182, 0.14), transparent 52%);
+}
+
+.theme-dreams h2 {
+  background: linear-gradient(135deg, #f5d0fe, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-dreams .glass-card {
+  border-color: rgba(167, 139, 250, 0.3);
+  background: linear-gradient(145deg, rgba(28, 18, 56, 0.78), rgba(16, 22, 48, 0.82));
+}
+
+.dream-card {
+  border-left: 3.5px solid #c084fc;
+  background: linear-gradient(135deg, rgba(46, 24, 78, 0.78), rgba(18, 24, 54, 0.84));
+  box-shadow: 0 8px 28px rgba(167, 139, 250, 0.14);
+}
+
+.dream-card .chip {
+  border-color: rgba(192, 132, 252, 0.45);
+  background: rgba(139, 92, 246, 0.18);
+  color: #f3e8ff;
+}
+
+/* Neon Karar Çarkı — Kızıl, Fuşya & Elektrik Kehribar */
+.theme-wheel {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 30, 86, 0.2), transparent 52%),
+              radial-gradient(circle at 18% 76%, rgba(255, 209, 102, 0.14), transparent 44%),
+              radial-gradient(circle at 86% 22%, rgba(217, 70, 239, 0.18), transparent 46%);
+}
+
+.theme-wheel h2 {
+  background: linear-gradient(135deg, #ffd166, #ff4d8d, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wheel-stage-card {
+  border: 1px solid rgba(255, 110, 166, 0.38);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 30, 86, 0.16), rgba(20, 12, 34, 0.88) 70%);
+  box-shadow: 0 12px 40px rgba(255, 30, 86, 0.18), 0 0 60px rgba(138, 43, 226, 0.14);
+}
+
+.wheel-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 26px;
+  color: #ffd166;
+  text-shadow: 0 0 16px rgba(255, 209, 102, 0.95);
+  z-index: 3;
+}
+
+#wheel-canvas {
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 32px rgba(255, 30, 86, 0.38));
+}
+
+.wheel-result {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #ffe29a;
+  text-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+}
+
+/* Vizyon Panosu — Pembe Altın, Mercan & Mor Işıltı */
+.theme-vision {
+  background: radial-gradient(circle at 18% 25%, rgba(255, 110, 166, 0.18), transparent 46%),
+              radial-gradient(circle at 82% 72%, rgba(251, 191, 36, 0.14), transparent 46%),
+              radial-gradient(circle at 52% 45%, rgba(168, 85, 247, 0.14), transparent 55%);
+}
+
+.theme-vision h2 {
+  background: linear-gradient(135deg, #ffd7e8, #ff6ea6, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-vision .glass-card {
+  border-color: rgba(255, 150, 198, 0.3);
+  background: linear-gradient(145deg, rgba(44, 18, 42, 0.78), rgba(26, 16, 40, 0.82));
+}
+
+.vision-card {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 155px;
+  justify-content: space-between;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 22px rgba(255, 110, 166, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.vision-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), 0 0 30px rgba(192, 132, 252, 0.28);
+}
+
+.vision-text {
+  font-size: 15.5px;
+  line-height: 1.62;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}

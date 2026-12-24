@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>SaMiRa — Bilgisayar Programcılığı Kod Savunma Sunumu</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #07050c;
+    color: #f3effa;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    padding: 0.42in 0.56in;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background: radial-gradient(circle at 88% 12%, rgba(138, 43, 226, 0.22), transparent 42%),
+                radial-gradient(circle at 12% 92%, rgba(255, 30, 86, 0.16), transparent 45%),
+                linear-gradient(145deg, #090611 0%, #10091c 55%, #08050d 100%);
+    display: flex;
+    flex-direction: column;
+  }
+  .slide::after {
+    content: "";
+    position: absolute;
+    inset: 0.18in;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    pointer-events: none;
+  }
+  .cover {
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    gap: 0.65in;
+    padding: 0.7in 0.8in;
+  }
+  .cover-orb {
+    width: 3.1in; height: 3.1in;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(255,30,86,0.22) 0%, rgba(138,43,226,0.16) 50%, transparent 72%);
+    border: 3px solid #ff1e56;
+    box-shadow: 0 0 42px rgba(255,30,86,0.45), inset 0 0 36px rgba(138,43,226,0.45);
+  }
+  .cover-orb span {
+    font-size: 46px; font-weight: 800; letter-spacing: 3px;
+    background: linear-gradient(135deg, #fff, #ff85a2, #c77dff);
+    -webkit-background-clip: text; color: transparent;
+  }
+  .cover-content { max-width: 7.4in; z-index: 2; }
+  .cover-badge {
+    display: inline-block; font-size: 11px; letter-spacing: 1.4px; font-weight: 700;
+    padding: 6px 12px; border-radius: 99px; margin-bottom: 18px;
+    color: #ff9eb5; background: rgba(255,30,86,0.14); border: 1px solid rgba(255,30,86,0.4);
+  }
+  .cover h1 { font-size: 40px; line-height: 1.15; margin-bottom: 16px; }
+  .accent { color: #ff3e73; }
+  .cover-desc { font-size: 16px; line-height: 1.5; color: #cbc2dc; margin-bottom: 26px; }
+  .cover-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .cover-grid > div {
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 10px 14px;
+  }
+  .cover-grid strong { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #b889ff; margin-bottom: 3px; }
+  .cover-grid span { font-size: 14px; color: #fff; font-weight: 600; }
+
+  .s-head { margin-bottom: 14px; z-index: 2; }
+  .s-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .s-tag { font-size: 11px; font-weight: 800; letter-spacing: 1.3px; color: #ff5b86; }
+  .s-num { font-size: 11.5px; font-weight: 700; color: #a99ec2; background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 99px; }
+  h2 { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.2px; }
+  .s-sub { font-size: 13px; color: #bdb2d4; margin-top: 3px; }
+  .s-body { flex: 1; display: flex; flex-direction: column; justify-content: center; z-index: 2; min-height: 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
+  .card-stack { display: flex; flex-direction: column; gap: 11px; }
+  .info-card {
+    background: rgba(255,255,255,0.042);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    padding: 13px 16px;
+  }
+  .info-card.mini { padding: 10px 14px; }
+  .info-card h3 { font-size: 14px; color: #ffd4e0; margin-bottom: 7px; font-weight: 700; }
+  .info-card p, .info-card li { font-size: 12.1px; line-height: 1.48; color: #ded6ed; }
+  .info-card ul { padding-left: 17px; }
+  .info-card li { margin-bottom: 5px; }
+  code {
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px;
+    color: #9be8ff;
+    background: rgba(0, 210, 255, 0.09);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .jury-box {
+    background: linear-gradient(135deg, rgba(255, 30, 86, 0.14), rgba(138, 43, 226, 0.16));
+    border-left: 4px solid #ff2e6a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #fff2f6;
+  }
+  .jury-box strong { color: #ff8fae; }
+
+  .code-wrap {
+    background: #0b0814;
+    border: 1px solid rgba(167, 139, 250, 0.25);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .code-head {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(138, 43, 226, 0.18);
+    padding: 5px 11px;
+    font-size: 10.5px;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.18);
+  }
+  .file-tag { font-weight: 700; color: #f0d9ff; font-family: 'Cascadia Code', monospace; }
+  .line-tag { color: #ffb3c6; font-weight: 600; }
+  pre {
+    padding: 8px 11px;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 8.6px;
+    line-height: 1.32;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+  }
+  pre code { background: none; color: #e2e8f0; padding: 0; font-size: inherit; }
+
+  .data-table {
+    width: 100%; border-collapse: collapse; font-size: 11.6px;
+    background: rgba(255,255,255,0.03); border-radius: 10px; overflow: hidden;
+  }
+  .data-table.compact { font-size: 11px; }
+  .data-table th {
+    background: rgba(138, 43, 226, 0.26); color: #fff; text-align: left;
+    padding: 7px 10px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .data-table td {
+    padding: 6.2px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #dfd8ee;
+  }
+  .data-table tr.total-row td { background: rgba(255, 30, 86, 0.12); color: #fff; }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .stat-box {
+    text-align: center; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 9px 6px;
+  }
+  .stat-box strong { display: block; font-size: 22px; color: #ff4f7d; line-height: 1.1; }
+  .stat-box span { font-size: 10px; color: #c7bddb; }
+
+  .arch-flow { display: grid; grid-template-columns: 1fr 0.28fr 1.05fr 0.28fr 0.95fr; gap: 8px; align-items: stretch; }
+  .arch-col {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .arch-col.mid { border-color: rgba(255, 30, 86, 0.4); background: rgba(255, 30, 86, 0.05); }
+  .arch-title { font-size: 11.5px; font-weight: 800; color: #d6bcfa; text-align: center; margin-bottom: 2px; }
+  .arch-node {
+    background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .arch-node.guard { border-color: rgba(0, 210, 255, 0.45); }
+  .arch-node.secret { border-color: rgba(255, 193, 7, 0.55); background: rgba(255, 193, 7, 0.08); }
+  .arch-node.ext { border-color: rgba(167, 139, 250, 0.35); }
+  .arch-node strong { display: block; font-size: 11px; color: #fff; }
+  .arch-node span { font-size: 10px; color: #bfb5d6; }
+  .arch-arrow { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 10.5px; color: #ff8fae; font-weight: 700; }
+
+  .pipeline { display: grid; grid-template-columns: 1fr 0.18fr 1fr 0.18fr 1fr; gap: 6px; align-items: stretch; }
+  .pipe-step {
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 13px; display: flex; flex-direction: column;
+  }
+  .pipe-step.s1 { border-top: 4px solid #34e89e; }
+  .pipe-step.s2 { border-top: 4px solid #00d2ff; }
+  .pipe-step.s3 { border-top: 4px solid #ff1e56; }
+  .pipe-num { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #ff9eb5; margin-bottom: 4px; }
+  .pipe-step h3 { font-size: 15px; color: #fff; margin-bottom: 4px; }
+  .pipe-step ul { padding-left: 16px; margin-top: 8px; flex: 1; }
+  .pipe-step li { font-size: 11.6px; color: #dbd2ec; margin-bottom: 5px; line-height: 1.4; }
+  .pipe-badge {
+    margin-top: 10px; text-align: center; font-size: 10.5px; font-weight: 700;
+    background: rgba(255,255,255,0.08); padding: 5px 8px; border-radius: 7px; color: #fff;
+  }
+  .pipe-arrow { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10.5px; font-weight: 700; color: #b889ff; }
+
+  .diagram-box {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 14px; text-align: center;
+  }
+  .diagram-box h4 { font-size: 12.5px; color: #ff9eb5; margin-bottom: 10px; }
+  .v-step { background: rgba(138,43,226,0.2); border: 1px solid rgba(167,139,250,0.35); border-radius: 8px; padding: 7px 10px; font-size: 11.5px; color: #fff; }
+  .v-down { font-size: 14px; color: #ff5b86; margin: 2px 0; }
+  .diagram-box.horizontal { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; }
+  .fsm-node { background: rgba(138,43,226,0.25); border: 1px solid #a78bfa; padding: 7px 14px; border-radius: 8px; font-family: monospace; font-size: 12.5px; font-weight: 700; }
+  .fsm-node.active { background: rgba(255,30,86,0.3); border-color: #ff1e56; }
+
+  .tag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+  .tag-grid span { background: rgba(0,210,255,0.1); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; text-align: center; padding: 5px 4px; font-family: monospace; font-size: 10.2px; color: #9be8ff; }
+
+  .axis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .axis { background: rgba(0,0,0,0.3); border-left: 4px solid #fff; border-radius: 8px; padding: 8px 10px; }
+  .axis strong { display: block; font-size: 12px; color: #fff; }
+  .axis span { font-size: 10.5px; color: #c7bddb; }
+
+  .check-list { list-style: none; padding-left: 0 !important; }
+  .check-list li { padding-left: 20px; position: relative; margin-bottom: 8px !important; }
+  .check-list li::before { content: "✓"; position: absolute; left: 0; color: #34e89e; font-weight: 900; }
+
+  .qa-list { display: flex; flex-direction: column; gap: 9px; }
+  .qa-item {
+    background: rgba(255,255,255,0.042); border-left: 4px solid #8a2be2;
+    border-radius: 8px; padding: 9px 14px;
+  }
+  .qa-item strong { display: block; font-size: 12.6px; color: #ffd4e0; margin-bottom: 3px; }
+  .qa-item p { font-size: 11.7px; line-height: 1.44; color: #dfd8ee; }
+
+  .closing-line {
+    margin-top: 12px; text-align: center; font-size: 13px; color: #ff9eb5;
+    padding: 8px; background: rgba(255,30,86,0.1); border-radius: 8px; border: 1px solid rgba(255,30,86,0.3);
+  }
+  .mt-14 { margin-top: 14px; }
+  .mt-8 { margin-top: 8px; }
+  .mini-code { background: #0b0814; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(167,139,250,0.2); }
+</style>
+</head>
+<body>
+<section class="slide cover">
+  <div class="cover-orb"><span>SaMiRa</span></div>
+  <div class="cover-content">
+    <div class="cover-badge">AMASYA ÜNİVERSİTESİ • TEKNİK BİLİMLER MYO • BİLGİSAYAR PROGRAMCILIĞI • BLG206</div>
+    <h1>SaMiRa: Kişisel AI Asistanı<br><span class="accent">Bilgisayar Programcılığı Kod Savunma Sunumu</span></h1>
+    <p class="cover-desc">Her modülün mimari kararı, gerçek kaynak kodları, güvenlik katmanları, algoritmik karmaşıklığı ve jüri sorularına hazır teknik yanıt rehberi.</p>
+    <div class="cover-grid">
+      <div><strong>Öğrenci</strong><span>Edanur Boran (254212004)</span></div>
+      <div><strong>Danışman</strong><span>Doç. Dr. Hasan Hüseyin ÖKTEN</span></div>
+      <div><strong>Kod Tabanı</strong><span>9.271 satır • 26 çekirdek dosya</span></div>
+      <div><strong>Mimari</strong><span>Vanilla JS (ES6+) + Node.js BFF Proxy</span></div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">01 • GENEL BAKIŞ</span>
+        <span class="s-num">2 / 21</span>
+      </div>
+      <h2>Proje Metrikleri & Teknoloji Seçim Gerekçesi</h2>
+      <p class="s-sub">Mimari kararlar: "Neden React/Python yerine Vanilla JS + Node.js kullandık?"</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div>
+      <table class="data-table compact">
+        <thead><tr><th>Katman / Dosya Grubu</th><th>Dosya</th><th>Satır</th><th>Görev</th></tr></thead>
+        <tbody>
+          <tr><td><code>server.js</code></td><td>1</td><td>495</td><td>HTTP Sunucu, AI Proxy, TTS, Güvenlik</td></tr>
+          <tr><td><code>index.html</code></td><td>1</td><td>812</td><td>SPA iskeleti ve 13 modül görünümü</td></tr>
+          <tr><td><code>css/*</code></td><td>2</td><td>2167</td><td>Tema, 3D Tarot, Responsive UI</td></tr>
+          <tr><td><code>js/*</code> (IIFE Modülleri)</td><td>20</td><td>5763</td><td>Durum, AI, Ses, Algoritmalar, UI</td></tr>
+          <tr><td><code>manifest.json</code> + <code>sw.js</code></td><td>2</td><td>34</td><td>PWA kurulum & servis çalışanı</td></tr>
+          <tr class="total-row"><td><strong>Toplam Çekirdek Kod</strong></td><td><strong>26</strong></td><td><strong>9.271</strong></td><td><strong>Sıfır build (derleme) gerektirir</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="stat-strip">
+        <div class="stat-box"><strong>1</strong><span>npm bağımlılığı<br>(msedge-tts)</span></div>
+        <div class="stat-box"><strong>13</strong><span>Bağımsız<br>UI Modülü</span></div>
+        <div class="stat-box"><strong>0</strong><span>Tarayıcıda<br>API anahtarı</span></div>
+        <div class="stat-box"><strong>2</strong><span>Ses motoru<br>(Online + Offline)</span></div>
+      </div>
+    </div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Neden Vanilla JS + Node.js?</h3>
+        <ul>
+          <li><strong>Sıfır build adımı (Zero-Build):</strong> Webpack/Vite/Babel olmadan doğrudan tarayıcıda çalışır; hata ayıklaması ve teslimi kolaydır.</li>
+          <li><strong>Düşük saldırı yüzeyi:</strong> Yüzlerce üçüncü parti npm paketi olmadığı için tedarik zinciri (supply-chain) açığı riski minimumdur.</li>
+          <li><strong>Tek dil (JavaScript):</strong> Hem istemci hem sunucu aynı dilde yazıldığı için veri modelleri (JSON) birebir örtüşür.</li>
+          <li><strong>Öğrenilebilirlik & Şeffaflık:</strong> Her satır DOM, Web Audio, Canvas ve HTTP temellerini doğrudan gösterir.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">02 • MİMARİ</span>
+        <span class="s-num">3 / 21</span>
+      </div>
+      <h2>Katmanlı Sistem Mimarisi (BFF — Backend for Frontend)</h2>
+      <p class="s-sub">İstemci hiçbir zaman dış API ile doğrudan konuşmaz; tüm hassas işlemler yerel Node.js proxy üzerinden geçer.</p>
+    </header>
+    <div class="s-body"><div class="arch-flow">
+    <div class="arch-col">
+      <div class="arch-title">1. İstemci (Tarayıcı / PWA)</div>
+      <div class="arch-node"><strong>index.html + css/*</strong><span>Arayüz iskeleti, tema, 3D Tarot</span></div>
+      <div class="arch-node"><strong>js/app.js</strong><span>SPA yönlendirici & olay yönetimi</span></div>
+      <div class="arch-node"><strong>js/commands.js + js/agent.js</strong><span>Komut yönlendirme & önbellek</span></div>
+      <div class="arch-node"><strong>js/store.js</strong><span>localStorage (samira_v1_state)</span></div>
+      <div class="arch-node"><strong>js/voice.js + js/orb.js</strong><span>STT, Audio Analyser, Canvas</span></div>
+    </div>
+    <div class="arch-arrow">HTTP<br>localhost:3000<br>──▶<br><small>JSON / Audio</small></div>
+    <div class="arch-col mid">
+      <div class="arch-title">2. Güvenli Yerel Sunucu (server.js)</div>
+      <div class="arch-node guard"><strong>Güvenlik Katmanı</strong><span>CSP, Traversal Guard, 512 KB limit</span></div>
+      <div class="arch-node"><strong>GET /api/status</strong><span>Durum bilgisi (anahtar dönmez)</span></div>
+      <div class="arch-node"><strong>POST /api/chat</strong><span>CHAT_CACHE (30 dk) → AI proxy</span></div>
+      <div class="arch-node"><strong>POST /api/tts</strong><span>TTS_CACHE (40) → Ses sentezi</span></div>
+      <div class="arch-node secret"><strong>.env (Kilitli Kasa)</strong><span>GEMINI_API_KEY (asla gönderilmez)</span></div>
+    </div>
+    <div class="arch-arrow">HTTPS /<br>Subprocess<br>──▶<br><small>Fallback'li</small></div>
+    <div class="arch-col">
+      <div class="arch-title">3. AI & Ses Motorları</div>
+      <div class="arch-node ext"><strong>Google Gemini</strong><span>gemini-3.5-flash-lite + Tools</span></div>
+      <div class="arch-node ext"><strong>Ollama (Opsiyonel)</strong><span>Tamamen yerel LLM desteği</span></div>
+      <div class="arch-node ext"><strong>msedge-tts</strong><span>tr-TR-EmelNeural (MP3 akışı)</span></div>
+      <div class="arch-node ext"><strong>Piper (Çevrimdışı)</strong><span>ilkiz.onnx yerel WAV sentezi</span></div>
+    </div>
+  </div>
+  <div class="grid-2 mt-14">
+    <div class="info-card">
+      <h3>Neden BFF (Backend for Frontend) Deseni?</h3>
+      <p>API anahtarı istemci koduna (JS) yazılırsa F12 DevTools açan herkes anahtarı çalabilir. BFF deseniyle istemci sadece <code>/api/chat</code> çağırır; <code>server.js</code> anahtarı <code>.env</code> dosyasından okuyup Google'a kendisi iletir.</p>
+    </div>
+    <div class="info-card">
+      <h3>BFF Proxy'nin Temel Kazanımları</h3>
+      <ul>
+        <li><strong>Sır İzolasyonu:</strong> <code>GEMINI_API_KEY</code> tarayıcı ağına veya istemci koduna asla çıkmaz.</li>
+        <li><strong>Tek Noktadan Politika:</strong> CORS, önbellek, güvenlik başlıkları ve çevrimdışı ses yedeği merkezi yönetilir.</li>
+        <li><strong>Sağlayıcı Bağımsızlığı:</strong> <code>.env</code> içinden tek ayarla Gemini yerine yerel Ollama'ya geçilebilir.</li>
+      </ul>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">03 • VERİ AKIŞI</span>
+        <span class="s-num">4 / 21</span>
+      </div>
+      <h2>3 Katmanlı Akıllı Komut & Sohbet Boru Hattı</h2>
+      <p class="s-sub">Maliyet, gecikme ve doğruluk dengesi: Önce yerel kural, sonra önbellek, en son yapay zekâ.</p>
+    </header>
+    <div class="s-body"><div class="pipeline">
+    <div class="pipe-step s1">
+      <div class="pipe-num">1. KATMAN</div>
+      <h3>Deterministik Yönlendirici</h3>
+      <p><code>js/commands.js</code></p>
+      <ul>
+        <li>Sayfa açma ("Notlarımı aç")</li>
+        <li>Tarih ayrıştırma ("bi hafta önce regl oldum")</li>
+        <li>Hızlı ekleme / silme / düzenleme</li>
+        <li>Tıbbi/finansal güvenlik reddi</li>
+      </ul>
+      <div class="pipe-badge">0 Token • ~1 ms • %100 Tutarlı</div>
+    </div>
+    <div class="pipe-arrow">Eşleşmezse ▶</div>
+    <div class="pipe-step s2">
+      <div class="pipe-num">2. KATMAN</div>
+      <h3>Çift Seviye Önbellek</h3>
+      <p><code>CLIENT_CACHE</code> + <code>CHAT_CACHE</code></p>
+      <ul>
+        <li>Normalizasyon: <code>egoId::metin</code></li>
+        <li>İstemci: 15 dk TTL, maks 40 kayıt</li>
+        <li>Sunucu: 30 dk TTL, maks 80 kayıt</li>
+        <li>Tekrarlanan soruda API'ye gidilmez</li>
+      </ul>
+      <div class="pipe-badge">0 Token • ~2 ms • Ağ Yükü Yok</div>
+    </div>
+    <div class="pipe-arrow">Miss olursa ▶</div>
+    <div class="pipe-step s3">
+      <div class="pipe-num">3. KATMAN</div>
+      <h3>LLM & Function Calling</h3>
+      <p><code>POST /api/chat</code> → Gemini</p>
+      <ul>
+        <li>Son 4 mesaj kayan penceresi</li>
+        <li>Kısa sistem promptu (maks 650 karakter)</li>
+        <li>8 tanımlı araç (<code>TOOL_DECLARATIONS</code>)</li>
+        <li>Kota aşımında görev odaklı yedek</li>
+      </ul>
+      <div class="pipe-badge">Düşük Token • Doğal Sohbet</div>
+    </div>
+  </div>
+  <div class="grid-2 mt-14">
+    <div class="info-card">
+      <h3>Neden Tüm Mesajları Doğrudan LLM'e Göndermedik?</h3>
+      <ul>
+        <li><strong>Gecikme:</strong> "Oyunları aç" komutu için buluta gidip 800 ms beklemek yerine 1 ms'de yerel çalışır.</li>
+        <li><strong>Maliyet & Kota:</strong> Ücretsiz API kotaları basit komutlarda harcanmaz.</li>
+        <li><strong>Güvenilirlik:</strong> LLM halüsinasyon yapıp yanlış tarih veya yanlış sayfa üretemez.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Örnek Akış: "Bi hafta önce regl oldum"</h3>
+      <ul>
+        <li><strong>1. Yakalama:</strong> <code>commands.js</code> göreceli tarih ifadesini 1 ms'de yerel <code>YYYY-AA-GG</code> tarihine çevirir.</li>
+        <li><strong>2. Kayıt:</strong> <code>SaMiRaStore.addPeriod()</code> tarayıcıya kaydeder, takvim ve bildirim zili anında güncellenir.</li>
+        <li><strong>3. Seslendirme:</strong> Temiz yanıt metni <code>/api/tts</code> üzerinden sıcak kadın sesiyle okunur.</li>
+      </ul>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">04 • BACKEND</span>
+        <span class="s-num">5 / 21</span>
+      </div>
+      <h2>server.js: Sunucu Başlatma, .env İzolasyonu & LAN Koruması</h2>
+      <p class="s-sub">Varsayılan olarak yalnızca yerel arayüze (127.0.0.1) bağlanır; mobil test için özel ağ korumalı --lan modu vardır.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — HOST &amp; Özel Ağ Kontrolü</span>
+      <span class="line-tag">Satır 22–42</span>
+    </div>
+    <pre><code>const PORT = 3000;
+const LAN_MODE = process.argv.includes('--lan');
+const HOST = LAN_MODE ? '0.0.0.0' : '127.0.0.1';
+const ROOT = __dirname;
+
+function getLanAddresses() {
+  const nets = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === 'IPv4' &amp;&amp; !net.internal) {
+        ips.push(net.address);
+      }
+    }
+  }
+  return ips;
+}
+
+function isPrivateIpv4(hostName) {
+  return /^(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)$/.test(hostName);
+}</code></pre>
+  </div>
+    <div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — Çalışma Zamanı Yapılandırması</span>
+      <span class="line-tag">Satır 94–102</span>
+    </div>
+    <pre><code>function getRuntimeConfig() {
+  const env = loadEnvFile();
+  return {
+    geminiKey: env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '',
+    geminiModel: env.GEMINI_MODEL || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+    ollamaModel: env.OLLAMA_MODEL || process.env.OLLAMA_MODEL || '',
+    maxOutputTokens: Math.min(512, Math.max(80, Number(env.MAX_OUTPUT_TOKENS || 260)))
+  };
+}</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Satır Satır Ne Oluyor?</h3>
+        <ul>
+          <li><code>HOST = LAN_MODE ? '0.0.0.0' : '127.0.0.1'</code>: Normalde sunucu dış dünyaya tamamen kapalıdır, sadece aynı bilgisayar erişebilir.</li>
+          <li><code>isPrivateIpv4()</code>: RFC 1918 özel ağ aralıklarını (<code>10.x</code>, <code>192.168.x</code>, <code>172.16-31.x</code>) regex ile doğrular; genel internetten gelen sahte istekleri engeller.</li>
+          <li><code>loadEnvFile()</code>: <code>.env</code> dosyasını harici <code>dotenv</code> paketi kurmadan 15 satırda kendimiz ayrıştırırız.</li>
+          <li><code>maxOutputTokens</code>: 80–512 aralığında kırpılarak (<code>Math.min/max</code>) aşırı token tüketimi engellenir.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">05 • GÜVENLİK</span>
+        <span class="s-num">6 / 21</span>
+      </div>
+      <h2>Derinlemesine Savunma (Defense-in-Depth) — server.js</h2>
+      <p class="s-sub">Path Traversal, gizli dosya sızıntısı, Clickjacking, MIME-Sniffing ve XSS saldırılarına karşı çoklu bariyer.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — HTTP Güvenlik Başlıkları</span>
+      <span class="line-tag">Satır 123–132</span>
+    </div>
+    <pre><code>function getSecurityHeaders(extra = {}) {
+  return {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': &quot;default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';&quot;,
+    'Cache-Control': 'no-store',
+    ...extra
+  };
+}</code></pre>
+  </div>
+    <div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — Path Traversal &amp; Gizli Dosya Engeli</span>
+      <span class="line-tag">Satır 441–465</span>
+    </div>
+    <pre><code>  // 4) Statik dosya sunumu (URL-decode + traversal + gizli klasör/dosya engeli)
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(reqPath === '/' ? '/index.html' : reqPath);
+  } catch {
+    res.writeHead(400, getSecurityHeaders());
+    return res.end('Bad Request');
+  }
+  const normalized = path.normalize(decodedPath).replace(/^([/\\])+/, '');
+  const resolvedPath = path.resolve(ROOT, normalized);
+  const relPath = path.relative(ROOT, resolvedPath);
+  const segments = relPath.toLowerCase().split(path.sep).filter(Boolean);
+  const baseName = path.basename(resolvedPath).toLowerCase();
+
+  const hasBlockedDir = segments.some((seg) =&gt; seg.startsWith('.') || BLOCKED_STATIC_DIRS.has(seg));
+  if (
+    relPath.startsWith('..') ||
+    path.isAbsolute(relPath) ||
+    baseName.startsWith('.') ||
+    BLOCKED_STATIC_NAMES.has(baseName) ||
+    hasBlockedDir
+  ) {
+    res.writeHead(403, getSecurityHeaders());
+    return res.end('Forbidden');
+  }</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Engellenen Saldırı Vektörleri</h3>
+        <ul>
+          <li><strong>Path Traversal (<code>../../.env</code> veya <code>%2e%2e</code>):</strong> Önce <code>decodeURIComponent</code> ile URL çözülür, ardından <code>path.normalize</code> ve <code>path.relative(ROOT, resolvedPath)</code> kontrol edilip proje kökü dışına çıkışta <code>403 Forbidden</code> döner.</li>
+          <li><strong>Gizli Dosya Listesi:</strong> <code>.env</code>, <code>server.js</code>, <code>package.json</code> ve <code>node_modules/</code>, <code>tts/</code>, <code>.git/</code> dizinleri asla sunulmaz.</li>
+          <li><strong>CSP (Content-Security-Policy):</strong> <code>script-src 'self'</code> ile satır içi (inline) kötü amaçlı script çalışması tarayıcı düzeyinde yasaklanır.</li>
+          <li><strong>Clickjacking & Sniffing:</strong> <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Cache-Control: no-store</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">06 • PERFORMANS</span>
+        <span class="s-num">7 / 21</span>
+      </div>
+      <h2>Çok Katmanlı Önbellekleme & Token Optimizasyonu</h2>
+      <p class="s-sub">Bellek içi Map() veri yapısı ile O(1) arama, TTL süresi ve maksimum boyut sınırı (bellek sızıntısı önleme).</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — CHAT_CACHE (TTL + FIFO Eviction)</span>
+      <span class="line-tag">Satır 104–121</span>
+    </div>
+    <pre><code>function getChatCache(key) {
+  if (!key) return null;
+  const hit = CHAT_CACHE.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.ts &gt; CHAT_CACHE_TTL_MS) {
+    CHAT_CACHE.delete(key);
+    return null;
+  }
+  return hit.value;
+}
+
+function setChatCache(key, value) {
+  if (!key || !value || !value.text) return;
+  if (CHAT_CACHE.size &gt;= CHAT_CACHE_MAX) {
+    CHAT_CACHE.delete(CHAT_CACHE.keys().next().value);
+  }
+  CHAT_CACHE.set(key, { value, ts: Date.now() });
+}</code></pre>
+  </div>
+    <div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — Kayan Pencere &amp; Cache Hit</span>
+      <span class="line-tag">Satır 318–335</span>
+    </div>
+    <pre><code>      const trimmedContents = rawContents.slice(-4).map((item) =&gt; {
+        if (item.rawContent) return item.rawContent;
+        const parts = Array.isArray(item.parts)
+          ? item.parts.map((p) =&gt; (p.text ? { text: String(p.text).slice(0, 420) } : p))
+          : [{ text: String(item.text || '').slice(0, 420) }];
+        return {
+          role: item.role === 'model' ? 'model' : 'user',
+          parts
+        };
+      });
+      const systemText = String(body.systemPrompt || '').slice(0, 650);
+      const cacheKey = typeof body.cacheKey === 'string' ? body.cacheKey.slice(0, 220) : '';
+
+      const cached = getChatCache(cacheKey);
+      if (cached) {
+        console.log('[AI] Onbellekten yanitlandi');
+        return sendJson(res, 200, { text: cached.text, toolCalls: [], cached: true });
+      }</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>3 Ayrı Önbellek Katmanı</h3>
+        <table class="data-table compact">
+          <thead><tr><th>Önbellek</th><th>Nerede?</th><th>TTL / Limit</th><th>Kazanç</th></tr></thead>
+          <tbody>
+            <tr><td><code>CLIENT_CACHE</code></td><td><code>agent.js</code></td><td>15 dk / 40</td><td>HTTP isteğini keser</td></tr>
+            <tr><td><code>CHAT_CACHE</code></td><td><code>server.js</code></td><td>30 dk / 80</td><td>AI API maliyetini keser</td></tr>
+            <tr><td><code>TTS_CACHE</code></td><td><code>server.js</code></td><td>Sınırsız / 40</td><td>Ses üretim süresini keser</td></tr>
+          </tbody>
+        </table>
+        <ul class="mt-8">
+          <li><strong>Neden <code>Map.keys().next().value</code>?</strong> JavaScript <code>Map</code> ekleme sırasını korur. Dolduğunda en eski anahtarı <code>O(1)</code> zamanda silerek (FIFO eviction) RAM şişmesini önleriz.</li>
+          <li><strong>Kayan Pencere (<code>slice(-4)</code>):</strong> Tüm sohbet geçmişini değil yalnızca son 4 mesajı göndererek token tüketimini sabit tutarız.</li>
+          <li><strong>Tool çağrısı cache'lenmez:</strong> <code>toolCalls.length === 0</code> şartı sayesinde "not ekle" gibi eylemli komutlar yanlışlıkla önbelleğe alınmaz.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">07 • SES ÇIKIŞI</span>
+        <span class="s-num">8 / 21</span>
+      </div>
+      <h2>Hibrit Türkçe Kadın Sesi Mimarisi (Online + Offline Fallback)</h2>
+      <p class="s-sub">Önce ücretsiz nöral bulut sesi (EmelNeural), başarısız olursa otomatik yerel Piper ONNX modeli (İlkiz).</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — msedge-tts MP3 Akış Üretimi</span>
+      <span class="line-tag">Satır 52–72</span>
+    </div>
+    <pre><code>async function synthesizeWithEdgeNeural(text, rate = '-8%', pitch = '-4Hz') {
+  if (!MsEdgeTTS || !OUTPUT_FORMAT) {
+    throw new Error('msedge-tts yuklu degil');
+  }
+  const tts = new MsEdgeTTS();
+  try {
+    await tts.setMetadata('tr-TR-EmelNeural', OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(String(text || ''), { rate, pitch });
+    const chunks = [];
+    audioStream.on('data', (chunk) =&gt; chunks.push(chunk));
+    await new Promise((resolve, reject) =&gt; {
+      audioStream.on('end', resolve);
+      audioStream.on('error', reject);
+    });
+    const buf = Buffer.concat(chunks);
+    if (!buf.length) throw new Error('Bos ses verisi dondu');
+    return buf;
+  } finally {
+    try { tts.close(); } catch {}
+  }
+}</code></pre>
+  </div>
+    <div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">server.js — Otomatik Yedek (Graceful Degradation)</span>
+      <span class="line-tag">Satır 411–428</span>
+    </div>
+    <pre><code>      if (MsEdgeTTS &amp;&amp; OUTPUT_FORMAT) {
+        try {
+          console.log('[TTS] EmelNeural ses uretiliyor:', cleanText.slice(0, 60));
+          outBuf = await synthesizeWithEdgeNeural(cleanText, '-8%', '-4Hz');
+          outMime = 'audio/mpeg';
+        } catch (edgeErr) {
+          console.log('[TTS] EmelNeural hatasi, Piper yedegine geciliyor:', edgeErr.message);
+        }
+      }
+
+      if (!outBuf) {
+        if (!piper) {
+          return sendJson(res, 500, { error: 'Ses motoru şu an kullanılamıyor.' });
+        }
+        console.log('[TTS] Ilkiz (yedek) ses uretiliyor:', cleanText.slice(0, 60));
+        outBuf = await synthesizeWithPiper(piper, cleanText, body.speed);
+        outMime = 'audio/wav';
+      }</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Programlama & Mimari Yaklaşımı</h3>
+        <ul>
+          <li><strong>Stream Toplama (Chunk Buffering):</strong> <code>msedge-tts</code> sesi parça parça akıtır; <code>chunks</code> dizisinde birleştirip <code>Buffer.concat()</code> ile tek MP3 tamponu oluştururuz.</li>
+          <li><strong>Kaynak Temizliği (<code>finally</code>):</strong> Hata oluşsa bile <code>tts.close()</code> çalışır, açık socket sızıntısı yaşanmaz.</li>
+          <li><strong>Graceful Degradation (Zarif Bozulma):</strong> İnternet kesilirse veya Edge TTS hata verirse uygulama susmaz; <code>child_process.spawn()</code> ile yerel <code>piper.exe + ilkiz.onnx</code> çalıştırılıp WAV üretilir.</li>
+          <li><strong>Aynı Buffer, Farklı MIME:</strong> Önbellek <code>{buf, mime}</code> sakladığı için hem <code>audio/mpeg</code> hem <code>audio/wav</code> sorunsuz döner.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">08 • SES GİRİŞİ</span>
+        <span class="s-num">9 / 21</span>
+      </div>
+      <h2>Konuşma Tanıma, Emoji Temizleme & Web Audio Analizi (js/voice.js)</h2>
+      <p class="s-sub">Tarayıcı yerel API'leri ile gerçek zamanlı Türkçe dinleme, konuşma öncesi metin temizliği ve canlı dalga formu.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>js/voice.js (442 satır) — 4 Ana Bileşen</h3>
+        <ul>
+          <li><strong>1. STT (Speech-to-Text):</strong> Web Speech API (<code>SpeechRecognition</code>) <code>lang = 'tr-TR'</code> ve <code>interimResults = true</code> ile kullanıcı konuşurken anlık metin üretir.</li>
+          <li><strong>2. <code>stripForSpeech()</code> Ön İşleme:</strong> Emojiler, Markdown yıldızları (<code>**</code>), bağlantılar ve gereksiz semboller TTS'e gitmeden önce regex ile temizlenir. Böylece asistan "gülen yüz" veya "yıldız yıldız" diye okumaz.</li>
+          <li><strong>3. <code>AudioContext + AnalyserNode</code>:</strong> Mikrofon ve ses çıkışından frekans genliği ölçülür; elde edilen <code>0.0–1.0</code> arası <code>audioLevel</code> değeri <code>SaMiRaOrb.setAudioLevel()</code> fonksiyonuna beslenir.</li>
+          <li><strong>4. Otomatik Ses Kilidi Açma:</strong> Modern tarayıcıların autoplay engelini aşmak için ilk kullanıcı tıklamasında <code>unlockPlayerAudio()</code> çağrılır.</li>
+        </ul>
+      </div>
+      <div class="info-card mini">
+        <h3>Neden Ayrı "Ses Modülü" Sayfası Kaldırıldı?</h3>
+        <p>Kullanıcı deneyimi (UX) açısından sesin ayrı bir ayar sayfasına hapsedilmesi yerine ana küre, üst çubuk mikrofonu ve sohbet mikrofonu olarak <strong>her yerden erişilebilir (ubiquitous)</strong> olması tercih edildi.</p>
+      </div>
+    </div>
+    <div class="card-stack">
+      <div class="diagram-box">
+        <h4>Ses Döngüsü (Voice Pipeline)</h4>
+        <div class="v-step">🎙️ Mikrofon Girişi (<code>getUserMedia</code>)</div>
+        <div class="v-down">↓</div>
+        <div class="v-step">Web Speech API (<code>tr-TR</code>) → Ham Metin</div>
+        <div class="v-down">↓</div>
+        <div class="v-step"><code>commands.js</code> / <code>agent.js</code> → Yanıt Metni</div>
+        <div class="v-down">↓</div>
+        <div class="v-step"><code>stripForSpeech()</code> → Temiz Konuşma Metni</div>
+        <div class="v-down">↓</div>
+        <div class="v-step"><code>POST /api/tts</code> → MP3/WAV + <code>AnalyserNode</code> → Orb</div>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">09 • AI AGENT</span>
+        <span class="s-num">10 / 21</span>
+      </div>
+      <h2>Araç Çağırma (Function Calling) & Whitelist Güvenliği (js/agent.js)</h2>
+      <p class="s-sub">Yapay zekâ yalnızca sohbet etmez; tanımlı 8 fonksiyonu yapılandırılmış JSON argümanlarıyla güvenli şekilde tetikler.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">js/agent.js — Güvenli TOOL_HANDLERS</span>
+      <span class="line-tag">Satır 110–145</span>
+    </div>
+    <pre><code>  const TOOL_HANDLERS = {
+    sayfa_ac({ sayfa }) {
+      const allowed = new Set(['home', 'chat', 'notes', 'coach', 'period', 'alterego', 'fortune', 'astronomy', 'games', 'capsule', 'dreams', 'wheel', 'vision']);
+      if (allowed.has(sayfa)) {
+        window.SaMiRaApp?.navigate?.(sayfa);
+        return { ok: true, badge: 'Sayfa açıldı', result: { opened: sayfa } };
+      }
+      return { ok: false, badge: '', result: { error: 'Geçersiz sayfa' } };
+    },
+    not_ekle({ baslik, icerik, etiket }) {
+      const note = window.SaMiRaStore.addNote(baslik || 'Hızlı Not', icerik || baslik, etiket || 'Genel');
+      return { ok: true, badge: `Not kaydedildi: &quot;${note.title}&quot;`, result: note };
+    },
+    not_sil({ anahtar_kelime }) {
+      const removed = window.SaMiRaStore.deleteNoteByKeyword(anahtar_kelime);
+      return removed
+        ? { ok: true, badge: `Not silindi: &quot;${removed.title}&quot;`, result: removed }
+        : { ok: false, badge: '', result: { error: 'Not bulunamadı' } };
+    },
+    gorev_ekle({ baslik, kategori }) {
+      const task = window.SaMiRaStore.addTask(baslik, kategori || 'Günlük');
+      return { ok: true, badge: `Görev eklendi: &quot;${task.title}&quot;`, result: task };
+    },
+    gorev_tamamla({ anahtar_kelime }) {
+      const task = window.SaMiRaStore.completeTaskByKeyword(anahtar_kelime);
+      return task
+        ? { ok: true, badge: `Görev tamamlandı: &quot;${task.title}&quot;`, result: task }
+        : { ok: false, badge: '', result: { error: 'Açık görev bulunamadı' } };
+    },
+    gorev_sil({ anahtar_kelime }) {
+      const removed = window.SaMiRaStore.deleteTaskByKeyword(anahtar_kelime);
+      return removed
+        ? { ok: true, badge: `Görev silindi: &quot;${removed.title}&quot;`, result: removed }
+        : { ok: false, badge: '', result: { error: 'Görev bulunamadı' } };
+    },
+    regl_kaydi_ekle({ tarih, semptom }) {</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>8 Tanımlı Agent Aracı</h3>
+        <div class="tag-grid">
+          <span>sayfa_ac</span><span>not_ekle</span><span>not_sil</span><span>gorev_ekle</span>
+          <span>gorev_tamamla</span><span>gorev_sil</span><span>regl_kaydi_ekle</span><span>hafizaya_ekle</span>
+        </div>
+        <ul class="mt-8">
+          <li><strong>Whitelist (İzin Listesi):</strong> <code>sayfa_ac</code> gelen parametreyi doğrudan DOM'a vermez; <code>allowed = new Set([...])</code> ile kontrol eder.</li>
+          <li><strong>Tarih Doğrulama:</strong> <code>regl_kaydi_ekle</code> gelen değeri <code>/^d{4}-d{2}-d{2}$/</code> ile doğrular, bozuksa yerel bugüne düşer.</li>
+          <li><strong>Kota/Hata Fallback'i:</strong> API 429 dönerse kullanıcıya teknik hata yığını yerine *"limitinize ulaştınız, şu an sadece görev odaklıyım"* mesajı döner.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">10 • TÜRKÇE NLP</span>
+        <span class="s-num">11 / 21</span>
+      </div>
+      <h2>Türkçe Doğal Dil Tuzakları & Göreceli Tarih Çözümleme (js/commands.js)</h2>
+      <p class="s-sub">Gerçek projede karşılaşılan ve çözülen iki kritik hata: Türkçe \b regex hatası ve UTC/DST tarih kayması.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">commands.js — Türkçe Uyumlu Sınır Regex'i</span>
+      <span class="line-tag">Satır 24–30</span>
+    </div>
+    <pre><code>  // Türkçe karakter uyumlu gezinme fiili kontrolü (\b Türkçe ç/ö/ü/ı ile çalışmaz)
+  const NAV_ACTION_PATTERN = /(^|[\s,.'&quot;-])(aç|açar\s*mısın|geç|geçer\s*misin|git|dön|göster|getir|bak)($|[\s,.'&quot;-?!])/i;
+
+  function tryNavigate(text) {
+    if (!NAV_ACTION_PATTERN.test(text)) return null;
+
+    if (/(profil|ayarlar|hafıza)/i.test(text) &amp;&amp; !/ses\s*ayar/i.test(text)) {</code></pre>
+  </div>
+    <div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">commands.js — toLocalIsoDate &amp; parseTurkishDate</span>
+      <span class="line-tag">Satır 47–88</span>
+    </div>
+    <pre><code>  // Yerel saat dilimine göre YYYY-AA-GG üretir (UTC saat farkı kaymasını önler)
+  function toLocalIsoDate(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseTurkishDate(text) {
+    const lower = String(text || '').toLowerCase();
+    const base = new Date();
+    base.setHours(12, 0, 0, 0); // Yaz/kış saati geçişlerinde gün kaymasını engelle
+
+    const isoMatch = lower.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+    if (isoMatch) return isoMatch[0];
+
+    const trDateMatch = lower.match(/\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/);
+    if (trDateMatch) {
+      const dd = trDateMatch[1].padStart(2, '0');
+      const mm = trDateMatch[2].padStart(2, '0');
+      return `${trDateMatch[3]}-${mm}-${dd}`;
+    }
+
+    const numWords = { bir: 1, bi: 1, iki: 2, üç: 3, uc: 3, dört: 4, dort: 4, beş: 5, bes: 5, altı: 6, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
+    const toNum = (token) =&gt; (/^\d+$/.test(token) ? Number(token) : numWords[token] || 1);
+
+    const weekMatch = lower.match(/(\d+|bir|bi|iki|üç|uc|dört|dort)\s*hafta\s*önce/);
+    if (weekMatch) {
+      base.setDate(base.getDate() - toNum(weekMatch[1]) * 7);
+      return toLocalIsoDate(base);
+    }
+
+    if (/geçen\s*hafta/.test(lower)) {
+      base.setDate(base.getDate() - 7);
+      return toLocalIsoDate(base);
+    }
+
+    const dayMatch = lower.match(/(\d+|bir|bi|iki|üç|uc|dört|dort|beş|bes|altı|alti|yedi|sekiz|dokuz|on)\s*gün\s*önce/);
+    if (dayMatch) {
+      base.setDate(base.getDate() - toNum(dayMatch[1]));
+      return toLocalIsoDate(base);
+    }</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Çözülen 2 Gerçek Programlama Hatası (Bug)</h3>
+        <ul>
+          <li><strong>Bug 1 — <code></code> Türkçe Karakterlerde Çalışmaz:</strong> JavaScript regex'inde <code></code> yalnızca ASCII (<code>a-zA-Z0-9_</code>) harflerini kelime sayar. "notları <em>aç</em>" veya "<em>geç</em>" fiilleri eşleşmiyordu. Çözüm: açık sınır grubu <code>(^|[s,.'"-])(...)($|[s,.'"-?!])</code>.</li>
+          <li><strong>Bug 2 — "Bi hafta önce"nin 2024'e Kayması:</strong> Hem sistem promptunda bugünün tarihi yoktu hem de <code>toISOString()</code> UTC kullandığı için gece yarısı 1 gün kayıyordu. Çözüm: <code>base.setHours(12,0,0,0)</code> + yerel <code>toLocalIsoDate()</code> + <code>Bugün:${todayIso}</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">11 • VERİ KATMANI</span>
+        <span class="s-num">12 / 21</span>
+      </div>
+      <h2>Merkezi Durum Yönetimi & Kalıcılık (js/store.js)</h2>
+      <p class="s-sub">Tek Doğru Kaynak (Single Source of Truth) prensibi: Tüm 13 modül veriyi yalnızca SaMiRaStore API'si üzerinden okur/yazar.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">js/store.js — Yedekleme &amp; Güvenli İçe Aktarım</span>
+      <span class="line-tag">Satır 570–601</span>
+    </div>
+    <pre><code>    exportBackupJson() {
+      return JSON.stringify({ version: '1.3.0', exportedAt: new Date().toISOString(), data: state }, null, 2);
+    },
+
+    importBackupJson(rawText) {
+      const parsed = JSON.parse(rawText);
+      const payload = parsed?.data &amp;&amp; typeof parsed.data === 'object' ? parsed.data : parsed;
+      if (!payload || !Array.isArray(payload.notes) || !Array.isArray(payload.tasks)) {
+        throw new Error('Geçersiz SaMiRa yedek dosyası.');
+      }
+      const sanitizeHex = (c, fb = '#ff1e56') =&gt; (/^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : fb);
+      const safeEgos = Array.isArray(payload.alterEgos)
+        ? payload.alterEgos.map((e) =&gt; ({
+            id: String(e.id || uid('ego')).replace(/[^a-zA-Z0-9_-]/g, ''),
+            name: String(e.name || 'Karakter').slice(0, 80),
+            prompt: String(e.prompt || '').slice(0, 600),
+            color: sanitizeHex(e.color),
+            builtIn: Boolean(e.builtIn)
+          }))
+        : structuredClone(DEFAULT_STATE.alterEgos);
+
+      state = {
+        ...structuredClone(DEFAULT_STATE),
+        ...payload,
+        alterEgos: safeEgos,
+        profile: { ...DEFAULT_STATE.profile, ...(payload.profile || {}) },
+        voiceSettings: { ...DEFAULT_STATE.voiceSettings, ...(payload.voiceSettings || {}) }
+      };
+      saveState();
+      return state;
+    }
+  };</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Mimari Özellikler (603 satır)</h3>
+        <ul>
+          <li><strong>IIFE Kapsülleme:</strong> <code>state</code> değişkeni closure içindedir; dışarıdan doğrudan değiştirilemez, yalnızca metotlarla (<code>addNote</code>, <code>togglePinNote</code>, <code>addAgendaItem</code> vb.) güncellenir.</li>
+          <li><strong><code>structuredClone()</code>:</strong> Varsayılan şablon (<code>DEFAULT_STATE</code>) derin kopyalanır; referans paylaşımından doğan yan etkiler (mutation bug) önlenir.</li>
+          <li><strong>Tam Gizlilik:</strong> Kişisel notlar, regl takvimi, ruh hali, rüya günlüğü ve zaman kapsülü sunucuda değil <strong>kullanıcının kendi tarayıcısında</strong> (<code>localStorage</code>) saklanır.</li>
+          <li><strong>Taşınabilirlik:</strong> Sürümlü JSON (<code>version: '1.3.0'</code>) dışa/içe aktarım desteği.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">12 • İSTEMCİ GÜVENLİĞİ</span>
+        <span class="s-num">13 / 21</span>
+      </div>
+      <h2>XSS Koruması & Yedek Doğrulama (Sanitization)</h2>
+      <p class="s-sub">Kullanıcıdan gelen veya JSON yedeğinden yüklenen hiçbir veri doğrudan HTML olarak yorumlanmaz.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>Uygulanan 3 İstemci Güvenlik Önlemi</h3>
+        <ul>
+          <li><strong>1. Tüm UI Modüllerinde <code>escapeHtml()</code>:</strong> <code>innerHTML</code> ile ekrana basılan her metin (not başlığı, görev, rüya, tarot notu, vizyon kartı) <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>, <code>&#39;</code> karakterlerinden arındırılır. <code>&lt;script&gt;</code> veya <code>onerror=</code> enjeksiyonu etkisiz kalır.</li>
+          <li><strong>2. <code>importBackupJson()</code> Doğrulaması:</strong> Kullanıcı kötü niyetli bir JSON yüklese bile <code>id</code> alanı <code>replace(/[^a-zA-Z0-9_-]/g, '')</code> ile temizlenir, metin uzunlukları kesilir (<code>slice(0, 80)</code>).</li>
+          <li><strong>3. CSS Enjeksiyon Engeli:</strong> Alter Ego renkleri <code>/^#[0-9a-fA-F]{6}$/</code> regex'inden geçmezse varsayılan <code>#ff1e56</code> rengine zorlanır.</li>
+        </ul>
+      </div>
+      <div class="info-card mini">
+        <h3>Örnek Saldırı Testi (Doğrulandı)</h3>
+        <p><strong>Girdi:</strong> <code>id: "x" onclick="alert(1)"</code>, <code>color: "red;background:url(x)"</code><br>
+        <strong>Çıktı:</strong> <code>id: "xonclickalert1"</code>, <code>color: "#ff1e56"</code> ✅</p>
+      </div>
+    </div>
+    <div class="card-stack">
+      <div class="code-wrap">
+        <div class="code-head"><span class="file-tag">Tüm 8 UI Modülü — escapeHtml() Standardı</span></div>
+        <pre><code>function escapeHtml(text) {
+  return String(text || '').replace(/[&amp;&lt;&gt;"']/g, (ch) =&gt; ({
+    '&amp;': '&amp;amp;',
+    '&lt;': '&amp;lt;',
+    '&gt;': '&amp;gt;',
+    '"': '&amp;quot;',
+    "'": '&amp;#39;'
+  }[ch]));
+}</code></pre>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">13 • ARAYÜZ MİMARİSİ</span>
+        <span class="s-num">14 / 21</span>
+      </div>
+      <h2>SPA Yönlendirici, Global Mikrofon & PWA (js/app.js, sw.js)</h2>
+      <p class="s-sub">Sayfa yenilemeden 13 modül arasında anlık geçiş ve masaüstü/mobil uygulama gibi kurulabilme (PWA).</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div><div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">manifest.json — PWA Kurulum Tanımı</span>
+      <span class="line-tag">Satır 1–19</span>
+    </div>
+    <pre><code>{
+  &quot;name&quot;: &quot;SaMiRa — Kişisel AI Asistanım&quot;,
+  &quot;short_name&quot;: &quot;SaMiRa&quot;,
+  &quot;description&quot;: &quot;Sesli komut, notlar, ajanda, regl takvimi, alter ego, tarot ve burçlar tek uygulamada.&quot;,
+  &quot;start_url&quot;: &quot;/&quot;,
+  &quot;display&quot;: &quot;standalone&quot;,
+  &quot;background_color&quot;: &quot;#050508&quot;,
+  &quot;theme_color&quot;: &quot;#ff1e56&quot;,
+  &quot;lang&quot;: &quot;tr&quot;,
+  &quot;icons&quot;: [
+    {
+      &quot;src&quot;: &quot;/assets/icon.svg&quot;,
+      &quot;sizes&quot;: &quot;any&quot;,
+      &quot;type&quot;: &quot;image/svg+xml&quot;,
+      &quot;purpose&quot;: &quot;any maskable&quot;
+    }
+  ]
+}
+</code></pre>
+  </div>
+    <div class="code-wrap">
+    <div class="code-head">
+      <span class="file-tag">sw.js — Service Worker</span>
+      <span class="line-tag">Satır 1–15</span>
+    </div>
+    <pre><code>// SaMiRa Minimal Service Worker (PWA Kurulum Desteği)
+// API isteklerini ve güncel HTML/JS dosyalarını önbelleğe kitlemez (network-first).
+self.addEventListener('install', () =&gt; {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) =&gt; {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) =&gt; {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(fetch(event.request));
+});
+</code></pre>
+  </div></div>
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>js/app.js (317 satır) Sorumlulukları</h3>
+        <ul>
+          <li><strong><code>switchView(viewId)</code>:</strong> Tüm <code>.view</code> bölümlerini gizleyip yalnızca seçili modülü <code>.active</code> yapar; üst çubuk başlığını ve drawer menüsünü senkronize eder.</li>
+          <li><strong>Modül Yaşam Döngüsü:</strong> Her sayfa açıldığında kendi <code>render()</code> metodunu tetikler (taze veri garantisi).</li>
+          <li><strong>Global Mikrofon:</strong> Kullanıcı hangi modülde olursa olsun üst çubuktaki mikrofona basıp *"Karar çarkını aç"* veya *"Bugün spor yaptım not al"* diyebilir.</li>
+          <li><strong>PWA & Uygulama Modu:</strong> <code>beforeinstallprompt</code> ile mobil kurulum ve <code>SaMiRa-PC-Uygulama.bat</code> (Edge/Chrome <code>--app=</code> bayrağı) ile tarayıcı çubuksuz masaüstü deneyimi.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">14 • ALGORİTMA 1</span>
+        <span class="s-num">15 / 21</span>
+      </div>
+      <h2>3D Tarot: Sonlu Durum Makinesi (FSM) & Fisher-Yates (js/tarot.js)</h2>
+      <p class="s-sub">22 Büyük Arkana kartı → 22 × 21 × 20 = 9.240 sıralı kombinasyon, tekrarsız deste havuzu ve race condition önleme.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="card-stack">
+      <div class="diagram-box horizontal">
+        <div class="fsm-node">idle</div><span>→</span>
+        <div class="fsm-node">shuffling</div><span>→</span>
+        <div class="fsm-node">picking</div><span>→</span>
+        <div class="fsm-node active">revealed</div>
+      </div>
+      <div class="info-card">
+        <h3>Programlama & Algoritma Prensipleri</h3>
+        <ul>
+          <li><strong>Finite State Machine (FSM):</strong> Kullanıcı <code>shuffling</code> (karıştırma) animasyonu sürerken kart seçmeye çalışırsa durum kontrolü tıklamayı reddeder → <strong>yarış durumu (race condition) engellenir</strong>.</li>
+          <li><strong>Fisher-Yates Shuffle — <code>O(n)</code>:</strong> Naif <code>sort(() =&gt; Math.random() - 0.5)</code> yanlı (biased) dağılım üretir. Fisher-Yates sondan başa eşit olasılıklı yer değiştirme yaparak matematiksel olarak adil permütasyon sağlar.</li>
+          <li><strong>Tekrarsız Havuz:</strong> 22 kart bitene kadar aynı kart tekrar çıkmaz; son 5 açılım <code>store.js</code> geçmişinde tutulur.</li>
+          <li><strong>3D CSS Perspektif:</strong> <code>transform-style: preserve-3d</code>, <code>backface-visibility: hidden</code>, <code>rotateY(180deg)</code> ile GPU hızlandırmalı kart çevirme.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-stack">
+      <div class="code-wrap">
+        <div class="code-head"><span class="file-tag">Fisher-Yates Karıştırma Algoritması</span><span class="line-tag">Zaman: O(n) • Bellek: O(n)</span></div>
+        <pre><code>function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i &gt; 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}</code></pre>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">15 • ALGORİTMA 2</span>
+        <span class="s-num">16 / 21</span>
+      </div>
+      <h2>Alter Ego Testi: Ağırlıklı Çok Eksenli Puanlama (js/alterego_quiz.js)</h2>
+      <p class="s-sub">20 soruluk veri odaklı (data-driven) kişilik analizi, yüzdelik profil dağılımı ve 5 aşamalı yol haritası üretimi.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>4 Eksenli Arketip Modeli</h3>
+        <div class="axis-grid">
+          <div class="axis" style="border-color:#ff1e56"><strong>Nova (commander)</strong><span>Liderlik & Strateji</span></div>
+          <div class="axis" style="border-color:#8a2be2"><strong>Aria (sage)</strong><span>Bilgelik & Denge</span></div>
+          <div class="axis" style="border-color:#e6196b"><strong>Raven (rebel)</strong><span>Cesaret & Özgünlük</span></div>
+          <div class="axis" style="border-color:#b14aed"><strong>Lyra (creator)</strong><span>Yaratıcılık & Vizyon</span></div>
+        </div>
+        <ul class="mt-8">
+          <li><strong>Veri Odaklı Tasarım:</strong> Sorular ve 5 aşamalı planlar (Bugün → 1. Hafta → 2. Hafta → 3. Hafta → 1. Ay) yapılandırılmış sabit dizilerde tutulur. Kod mantığına dokunmadan yeni soru eklenebilir.</li>
+          <li><strong>Normalizasyon & Çıktı:</strong> 20 sorudan toplanan ağırlıklı puanlar yüzdeye çevrilir; en yüksek eksen <em>birincil</em>, ikinci en yüksek <em>ikincil</em> arketip olur.</li>
+          <li><strong>Yapay Zekâ Entegrasyonu:</strong> Seçilen arketip tek tıkla aktif Alter Ego olarak kaydedilir ve <code>buildSystemPrompt()</code> üzerinden SaMiRa'nın konuşma tonunu değiştirir.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-stack">
+      <div class="info-card mini">
+        <h3>Kullanıcı Kontrolü (UX)</h3>
+        <ul>
+          <li><code>Geri</code> butonuyla önceki sorunun yanıtını revize etme (puanlar her adımda yeniden hesaplandığı için tutarsızlık olmaz).</li>
+          <li><code>Baştan Başla</code> ile tüm quiz state'inin temiz sıfırlanması.</li>
+          <li>Günlük mikro alışkanlık + kişiselleştirilmiş 5 aşamalı yol haritası.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">16 • ALGORİTMA 3</span>
+        <span class="s-num">17 / 21</span>
+      </div>
+      <h2>6 Oyunlu Hub & İki Geçişli Kelime Değerlendirme (js/games.js)</h2>
+      <p class="s-sub">Her oyun kendi alt görünümüne ayrılmış durum makineleridir; Kelime Avı Türkçe karakter duyarlı iki geçişli algoritma kullanır.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="card-stack">
+      <div class="info-card">
+        <h3>6 Ayrı Oyun Modülü (447 satır)</h3>
+        <table class="data-table compact">
+          <thead><tr><th>Oyun</th><th>Teknik / Ölçüt</th><th>Skor Kaydı</th></tr></thead>
+          <tbody>
+            <tr><td>Sayı Tahmin</td><td>1–100 rastgele hedef, yüksek/düşük</td><td><code>guessBest</code></td></tr>
+            <tr><td>Kozmik Hafıza</td><td>Kart çifti eşleştirme, hamle sayacı</td><td><code>memoryBest</code></td></tr>
+            <tr><td>Mini Quiz</td><td>10 soru, anlık doğru/yanlış değerlendirme</td><td><code>quizBest</code></td></tr>
+            <tr><td>Refleks Testi</td><td><code>performance.now()</code> ms hassasiyeti</td><td><code>reflexBestMs</code></td></tr>
+            <tr><td>Kelime Avı</td><td>5 harfli Wordle, 2 geçişli frekans kontrolü</td><td><code>wordWins</code></td></tr>
+            <tr><td>Taş-Kağıt-Makas</td><td>Kazanan seri takibi (streak counter)</td><td><code>rpsBestStreak</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-stack">
+      <div class="code-wrap">
+        <div class="code-head"><span class="file-tag">Türkçe Büyük Harf & İki Geçişli Mantık</span></div>
+        <pre><code>// Türkçe'de 'i'.toUpperCase() === 'I' HATASINI önler:
+const g = input.value.toLocaleUpperCase('tr-TR').trim();
+
+// 1. Geçiş: Tam yerindeki harfler -> 'correct' (yeşil)
+//    Hedef harf frekansından düşülür.
+// 2. Geçiş: Kalan frekansta varsa -> 'present' (sarı)
+//    yoksa -> 'absent' (gri).
+// Neden 2 geçiş? Tekrar eden harfleri yanlış sarı yapmamak için!</code></pre>
+      </div>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">17 • GRAFİK &amp; ANİMASYON</span>
+        <span class="s-num">18 / 21</span>
+      </div>
+      <h2>HTML5 Canvas: Dinamik SaMiRa Küresi & Karar Çarkı</h2>
+      <p class="s-sub">Harici grafik kütüphanesi (Three.js/Chart.js) olmadan matematiksel trigonometri ve 60 FPS requestAnimationFrame.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="info-card">
+      <h3>js/orb.js (105 satır) — Ses Duyarlı Küre</h3>
+      <ul>
+        <li><strong>Durum Renkleri & Ritim:</strong> <code>idle</code> (sakin nefes), <code>listening</code> (canlı kızıl nabız), <code>thinking</code> (dönen mor enerji), <code>speaking</code> (ses dalgalarıyla eşzamanlı).</li>
+        <li><strong>Trigonometrik Dalga:</strong> Her açıda <code>Math.sin(angle * freq + phase) * (baseAmp + audioLevel * scale)</code> ile akıcı organik çember çizilir.</li>
+        <li><strong>Performans:</strong> Sadece 2D Canvas çizim komutları kullanılır; CPU/GPU tüketimi çok düşüktür.</li>
+      </ul>
+      <div class="mt-8 mini-code"><code>requestAnimationFrame(drawOrb) // ~60 FPS</code></div>
+    </div>
+    <div class="info-card">
+      <h3>js/wheel.js (174 satır) — Neon Karar Çarkı</h3>
+      <ul>
+        <li><strong>Eşit Dilim Hesabı:</strong> <code>n</code> seçenek için her dilim açısı <code>sliceAngle = (2 * Math.PI) / n</code> olarak hesaplanır.</li>
+        <li><strong>Sürtünmeli Yavaşlama (Easing):</strong> Başlangıç açısal hızı her karede üstel olarak sönümlenerek gerçek fiziksel çark hissi verir.</li>
+        <li><strong>Kazanan İndeks:</strong> Durma açısı <code>2π</code> modunda normalize edilip üst ibrenin denk geldiği dilim matematiksel olarak belirlenir.</li>
+      </ul>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">18 • MODÜLERLİK</span>
+        <span class="s-num">19 / 21</span>
+      </div>
+      <h2>Diğer 8 Yaşam & Kişiselleştirme Modülü — Tek Bakışta</h2>
+      <p class="s-sub">Her modül kendi dosyasındadır (Single Responsibility Principle) ve ortak SaMiRaStore katmanına bağlanır.</p>
+    </header>
+    <div class="s-body"><table class="data-table">
+    <thead><tr><th>Modül Dosyası</th><th>Satır</th><th>Girdi / Veri</th><th>Temel İşlev & Teknik Özellik</th></tr></thead>
+    <tbody>
+      <tr><td><code>js/coach.js</code></td><td>289</td><td>Görev, saatli ajanda, ruh hali</td><td>Saate duyarlı selamlama, günlük ajanda, görev düzenleme/tamamlama</td></tr>
+      <tr><td><code>js/notes.js</code></td><td>170</td><td>Başlık, içerik, etiket, pin</td><td>Hızlı arama, etiket filtresi, sabitleme (pin), tam CRUD</td></tr>
+      <tr><td><code>js/period.js</code></td><td>298</td><td>Başlangıç tarihi, semptomlar</td><td>Döngü fazı hesabı, pembemsi aylık takvim ızgarası, tahmin halkası</td></tr>
+      <tr><td><code>js/horoscope.js</code></td><td>359</td><td>12 burç, yılın günü</td><td>Deterministik günlük/haftalık yorum, 144'lü uyum matrisi, 16 şaka, sesli okuma</td></tr>
+      <tr><td><code>js/capsule.js</code></td><td>138</td><td>Mesaj, açılış tarihi</td><td>Zaman kilitli mektup, kalan gün hesabı, kilit açılma bildirimi</td></tr>
+      <tr><td><code>js/dreams.js</code></td><td>134</td><td>Rüya metni</td><td>14 Türkçe sembol eşleştirme, frekans istatistiği, yorum sentezi</td></tr>
+      <tr><td><code>js/vision.js</code></td><td>88</td><td>Olumlama metni, tema rengi</td><td>Renkli vizyon kartları, sesli okuma (TTS entegrasyonu)</td></tr>
+      <tr><td><code>js/notifications.js</code></td><td>165</td><td>Tüm store dilimleri</td><td>Ajanda, açık görev, ≤3 gün regl, açılan kapsül için birleşik uyarı zili</td></tr>
+    </tbody>
+  </table></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">19 • DOĞRULAMA</span>
+        <span class="s-num">20 / 21</span>
+      </div>
+      <h2>Test, Güvenlik Probu & Kalite Doğrulama Sonuçları</h2>
+      <p class="s-sub">Geliştirme sürecinde uygulanan otomatik sözdizimi, güvenlik, ses ve işlevsellik kontrolleri.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="info-card">
+      <h3>Geçen Doğrulama Testleri</h3>
+      <ul class="check-list">
+        <li><strong>Sözdizimi Kontrolü (<code>node --check</code>):</strong> Tüm JavaScript dosyaları hatasız geçti (<code>ALL JS SYNTAX OK</code>).</li>
+        <li><strong>Güvenlik Prob Testi (<code>security_check.js</code>):</strong>
+          <code>/.env</code>, <code>/%2e%2e/.env</code>, <code>/server.js</code>, <code>/node_modules/...</code>, <code>/tts/...</code> istekleri <code>403</code> ile engellendi (<code>ALL_PROBES_BLOCKED: true</code>).</li>
+        <li><strong>Yedek Sanitizer Testi:</strong> Kötü niyetli <code>id</code> ve CSS rengi temizlendi (<code>SANITIZED_EGO OK</code>).</li>
+        <li><strong>XSS Taraması:</strong> 8 UI modülünün tamamında <code>escapeHtml()</code> 5 özel karakteri kaçırıyor.</li>
+        <li><strong>TTS Çıktı Testi:</strong> <code>tr-TR-EmelNeural</code> MP3 (43.7 KB) ve yerel Piper <code>ilkiz.onnx</code> WAV (188.4 KB) üretildi.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>İşlevsel Regresyon Testleri</h3>
+      <ul class="check-list">
+        <li><strong>Tarot:</strong> 22 kart, ardışık çekimlerde tekrarsız havuz doğrulandı.</li>
+        <li><strong>Alter Ego:</strong> 20 soru, geri/baştan başla ve 5 aşamalı yol haritası doğrulandı.</li>
+        <li><strong>Göreceli Tarihler:</strong> *"bi hafta önce regl oldum"* yerel ISO tarihi olarak doğru hesaplandı.</li>
+        <li><strong>Sesli Gezinme:</strong> 13 görünüm arasında Türkçe regex yönlendirme doğrulandı.</li>
+        <li><strong>Temizlik:</strong> Kullanılmayan eski dosyalar, geçici <code>usage.json</code> ve <code>view-voice</code> kaldırıldı.</li>
+        <li><strong>Sır Kontrolü:</strong> Üretilen tüm doküman ve PDF'lerde API anahtarı eşleşmesi: <strong>0</strong>.</li>
+      </ul>
+    </div>
+  </div></div>
+  </section>
+<section class="slide">
+    <header class="s-head">
+      <div class="s-meta">
+        <span class="s-tag">20 • SONUÇ &amp; GELECEK</span>
+        <span class="s-num">21 / 21</span>
+      </div>
+      <h2>Mevcut Sınırlılıklar, v2.0 Yol Haritası & Teşekkür</h2>
+      <p class="s-sub">Projenin bugünkü kapsamı ve sonraki sürümlerde planlanan teknik geliştirmeler.</p>
+    </header>
+    <div class="s-body"><div class="grid-2">
+    <div class="info-card">
+      <h3>Mevcut Sürüm (v1.3) Kazanımları</h3>
+      <ul class="check-list">
+        <li><strong>13 Bütünleşik Modül:</strong> Sohbet, Notlar, Hayat Koçu & Ajanda, Regl Takvimi, 20 Soruluk Alter Ego, 3D Tarot, Burçlar, 6 Oyun, Zaman Kapsülü, Rüya Günlüğü, Karar Çarkı, Vizyon Panosu.</li>
+        <li><strong>Tam Gizlilik:</strong> Kişisel veriler dış veritabanı olmadan yerel tarayıcıda tutulur; JSON yedekle taşınabilir.</li>
+        <li><strong>Çevrimdışı Dayanıklılık:</strong> 0 token komut yönlendirici + yerel Piper ONNX kadın sesi yedeği.</li>
+        <li><strong>Çoklu Platform:</strong> Tarayıcı, Windows uygulama penceresi ve aynı Wi-Fi'da mobil PWA.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>v2.0 Geliştirme Yol Haritası</h3>
+      <ul>
+        <li><strong>Çoklu Kullanıcı & Veritabanı:</strong> <code>store.js</code> arkasına REST API + SQLite/PostgreSQL, JWT kimlik doğrulama ve kullanıcı bazlı rate limiting.</li>
+        <li><strong>Uçtan Uca Şifreli Senkronizasyon:</strong> Bilgisayar ve telefon arasında şifreli veri eşitleme.</li>
+        <li><strong>Tam Çevrimdışı AI & STT:</strong> Yerel Ollama + Whisper entegrasyonu ile internetsiz tam sohbet.</li>
+        <li><strong>Otomatik Test & Mobil Paketleme:</strong> Vitest/Playwright test otomasyonu ve Capacitor ile imzalı Android APK.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="closing-line mt-14">Dinlediğiniz için teşekkür ederim • Sorularınızı yanıtlamaktan memnuniyet duyarım — <strong>Edanur Boran (254212004) | SaMiRa — BLG206</strong></div></div>
+  </section>
+</body>
+</html>
