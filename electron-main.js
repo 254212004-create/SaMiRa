@@ -13,11 +13,23 @@ function resolveExternalEnvPath() {
     candidates.push(path.join(process.env.PORTABLE_EXECUTABLE_DIR, '.env'));
   }
   candidates.push(path.join(path.dirname(process.execPath), '.env'));
+  if (process.resourcesPath) {
+    candidates.push(path.join(process.resourcesPath, '.env'));
+  }
   try {
     candidates.push(path.join(app.getPath('appData'), 'SaMiRa', '.env'));
     candidates.push(path.join(app.getPath('userData'), '.env'));
   } catch {}
   candidates.push(path.join(__dirname, '.env'));
+  return candidates.find((p) => fs.existsSync(p)) || '';
+}
+
+function resolveEmbeddedTtsDir() {
+  const candidates = [];
+  if (process.resourcesPath) {
+    candidates.push(path.join(process.resourcesPath, 'tts'));
+  }
+  candidates.push(path.join(__dirname, 'tts'));
   return candidates.find((p) => fs.existsSync(p)) || '';
 }
 
@@ -27,6 +39,8 @@ let serverRef = null;
 async function createWindow() {
   const extEnv = resolveExternalEnvPath();
   if (extEnv) process.env.SAMIRA_ENV_PATH = extEnv;
+  const ttsDir = resolveEmbeddedTtsDir();
+  if (ttsDir) process.env.SAMIRA_TTS_DIR = ttsDir;
 
   const { startServer } = require('./server.js');
   const { port, server } = await startServer(3000, '127.0.0.1');

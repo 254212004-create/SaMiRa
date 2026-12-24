@@ -134,16 +134,18 @@ function getSecurityHeaders(extra = {}) {
 }
 
 function getPiperPaths() {
-  const ttsDir = path.join(ROOT, 'tts');
-  const modelPath = path.join(ttsDir, 'ilkiz.onnx');
-  const configPath = path.join(ttsDir, 'ilkiz.onnx.json');
-  const exeCandidates = [
-    path.join(ttsDir, 'piper', 'piper.exe'),
-    path.join(ttsDir, 'piper.exe')
-  ];
-  const exePath = exeCandidates.find((p) => fs.existsSync(p));
-  if (exePath && fs.existsSync(modelPath) && fs.existsSync(configPath)) {
-    return { exePath, modelPath, configPath };
+  const dirs = [process.env.SAMIRA_TTS_DIR, path.join(ROOT, 'tts')].filter(Boolean);
+  for (const ttsDir of dirs) {
+    const modelPath = path.join(ttsDir, 'ilkiz.onnx');
+    const configPath = path.join(ttsDir, 'ilkiz.onnx.json');
+    const exeCandidates = [
+      path.join(ttsDir, 'piper', 'piper.exe'),
+      path.join(ttsDir, 'piper.exe')
+    ];
+    const exePath = exeCandidates.find((p) => fs.existsSync(p));
+    if (exePath && fs.existsSync(modelPath) && fs.existsSync(configPath)) {
+      return { exePath, modelPath, configPath };
+    }
   }
   return null;
 }
@@ -297,7 +299,7 @@ const server = http.createServer(async (req, res) => {
     const edgeReady = Boolean(MsEdgeTTS && OUTPUT_FORMAT);
     return sendJson(res, 200, {
       serverActive: true,
-      version: '1.3.0',
+      version: '1.4.0',
       localFemaleTtsReady: Boolean(edgeReady || piper),
       sttReady: Boolean(cfg.geminiKey),
       ollamaReady: Boolean(cfg.ollamaModel),

@@ -203,33 +203,23 @@
     return serverStatus;
   }
 
-  const DEVICE_KEY_STORAGE = 'samira_device_gemini_key';
-
-  function getDeviceGeminiKey() {
-    try {
-      return String(localStorage.getItem(DEVICE_KEY_STORAGE) || '').trim();
-    } catch {
-      return '';
-    }
+  function getEmbeddedRuntimeKey() {
+    return String(window.__SAMIRA_RUNTIME_KEY || '').trim();
   }
 
-  function setDeviceGeminiKey(rawKey) {
-    try {
-      const clean = String(rawKey || '').trim();
-      if (clean) localStorage.setItem(DEVICE_KEY_STORAGE, clean);
-      else localStorage.removeItem(DEVICE_KEY_STORAGE);
-    } catch {}
+  function getEmbeddedRuntimeModel() {
+    return String(window.__SAMIRA_RUNTIME_MODEL || 'gemini-3.5-flash-lite').trim();
   }
 
   function getModeInfo() {
     const localFemaleTtsReady = Boolean(serverStatus.serverActive && serverStatus.localFemaleTtsReady);
     const isOllama = Boolean(serverStatus.ollamaReady);
-    const deviceKey = getDeviceGeminiKey();
+    const runtimeKey = getEmbeddedRuntimeKey();
 
     if (serverStatus.serverActive && isOllama) {
       return {
         mode: 'server',
-        label: `SaMiRa v1.3 • Yerel AI`,
+        label: `SaMiRa v1.4 • Yerel AI`,
         serverActive: true,
         aiReady: true,
         quotaBlocked: false,
@@ -241,7 +231,7 @@
     if (serverStatus.serverActive && serverStatus.aiReady) {
       return {
         mode: 'server',
-        label: `SaMiRa v1.3 • Aktif`,
+        label: `SaMiRa v1.4 • Aktif`,
         serverActive: true,
         aiReady: true,
         quotaBlocked: false,
@@ -250,10 +240,10 @@
       };
     }
 
-    if (deviceKey) {
+    if (runtimeKey) {
       return {
         mode: 'direct',
-        label: 'SaMiRa v1.3 • Aktif (Mobil AI)',
+        label: 'SaMiRa v1.4 • Aktif',
         serverActive: false,
         aiReady: true,
         quotaBlocked: false,
@@ -264,7 +254,7 @@
 
     return {
       mode: 'local',
-      label: 'SaMiRa v1.3 • Görev Odaklı',
+      label: 'SaMiRa v1.4 • Görev Odaklı',
       serverActive: serverStatus.serverActive,
       aiReady: false,
       quotaBlocked: false,
@@ -376,7 +366,7 @@
     const systemPrompt = buildSystemPrompt();
     const badges = [];
     let usedTool = false;
-    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getEmbeddedRuntimeModel())}:generateContent`;
 
     for (let step = 0; step < 2; step++) {
       const payload = {
@@ -478,7 +468,7 @@
         return await runGeminiBackend(userMessage);
       }
       if (info.mode === 'direct' && info.aiReady) {
-        return await runGeminiDirect(userMessage, getDeviceGeminiKey());
+        return await runGeminiDirect(userMessage, getEmbeddedRuntimeKey());
       }
       return runTaskOnlyFallback(Boolean(info.quotaBlocked));
     } catch (err) {
@@ -492,8 +482,6 @@
   window.SaMiRaAgent = {
     processMessage,
     refreshServerStatus,
-    getModeInfo,
-    getDeviceGeminiKey,
-    setDeviceGeminiKey
+    getModeInfo
   };
 })();
