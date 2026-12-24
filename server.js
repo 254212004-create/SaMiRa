@@ -195,14 +195,14 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml'
 };
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 512 * 1024) {
   return new Promise((resolve, reject) => {
     let raw = '';
     let aborted = false;
     req.on('data', (chunk) => {
       if (aborted) return;
       raw += chunk;
-      if (raw.length > 512 * 1024) {
+      if (raw.length > maxBytes) {
         aborted = true;
         reject(new Error('İstek boyutu çok büyük'));
         req.destroy();
@@ -297,14 +297,61 @@ const server = http.createServer(async (req, res) => {
     const edgeReady = Boolean(MsEdgeTTS && OUTPUT_FORMAT);
     return sendJson(res, 200, {
       serverActive: true,
-      version: '1.2.0',
+      version: '1.3.0',
       localFemaleTtsReady: Boolean(edgeReady || piper),
+      sttReady: Boolean(cfg.geminiKey),
       ollamaReady: Boolean(cfg.ollamaModel),
       aiReady: Boolean(cfg.ollamaModel || cfg.geminiKey),
       provider: cfg.ollamaModel ? 'ollama' : 'gemini',
       model: cfg.ollamaModel || cfg.geminiModel,
       ttsVoice: edgeReady ? 'tr-TR-EmelNeural' : (piper ? 'ilkiz-piper' : 'none')
     });
+  }
+
+  // 1b) Güvenli Ses -> Metin (Electron / Masaüstü uygulaması için Gemini STT)
+  if (req.method === 'POST' && reqPath === '/api/stt') {
+    const cfg = getRuntimeConfig();
+    if (!cfg.geminiKey) {
+      return sendJson(res, 400, { error: 'Ses tanıma için .env içinde GEMINI_API_KEY tanımlı olmalıdır.' });
+    }
+    try {
+      const body = await readJsonBody(req, 2 * 1024 * 1024);
+      const audioBase64 = String(body.audioBase64 || '').trim();
+      if (!audioBase64 || audioBase64.length < 120) {
+        return sendJson(res, 400, { error: 'Ses kaydı çok kısa veya boş.' });
+      }
+      const rawMime = String(body.mimeType || 'audio/webm').split(';')[0].trim().toLowerCase();
+      const allowedMimes = new Set(['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav', 'audio/mpeg']);
+      const cleanMime = allowedMimes.has(rawMime) ? rawMime : 'audio/webm';
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: 'Bu Türkçe ses kaydında kullanıcının söylediği sözleri yalnızca düz metin olarak yaz. Yorum, tırnak veya açıklama ekleme. Konuşma yoksa tamamen boş yanıt ver.' },
+              { inlineData: { mimeType: cleanMime, data: audioBase64 } }
+            ]
+          }
+        ],
+        generationConfig: {
+          maxOutputTokens: 120,
+          temperature: 0.1
+        }
+      };
+
+      console.log(`[STT] Gemini (${cfg.geminiModel}) ses cozumleniyor (${cleanMime}, ${Math.round(audioBase64.length / 1024)} KB)...`);
+      const { res: apiRes, data } = await callGemini(cfg, payload);
+      if (!apiRes.ok) {
+        const msg = data?.error?.message || `Ses çözümleme hatası (${apiRes.status})`;
+        return sendJson(res, apiRes.status, { error: msg, quotaExceeded: apiRes.status === 429 });
+      }
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter((p) => typeof p.text === 'string').map((p) => p.text).join(' ').trim();
+      return sendJson(res, 200, { text });
+    } catch (err) {
+      return sendJson(res, 500, { error: err.message });
+    }
   }
 
   // 2) Güvenli AI Chat Proxy (Önbellekli, limitsiz)

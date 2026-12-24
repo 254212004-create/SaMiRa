@@ -14,6 +14,7 @@ function resolveExternalEnvPath() {
   }
   candidates.push(path.join(path.dirname(process.execPath), '.env'));
   try {
+    candidates.push(path.join(app.getPath('appData'), 'SaMiRa', '.env'));
     candidates.push(path.join(app.getPath('userData'), '.env'));
   } catch {}
   candidates.push(path.join(__dirname, '.env'));

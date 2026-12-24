@@ -353,13 +353,206 @@
     drawVisualizer(0, null);
   }
 
+  let mediaRecorder = null;
+  let recorderStream = null;
+  let recorderStopTimer = null;
+  let recorderSilenceInterval = null;
+  let recorderAudioCtx = null;
+  let activeNativeCallbacks = null;
+
+  window.__samiraNativeSttResult = (text) => {
+    isListening = false;
+    window.SaMiRaOrb?.setState('idle');
+    const cbs = activeNativeCallbacks;
+    activeNativeCallbacks = null;
+    cbs?.onStateChange?.(false);
+    const cleaned = String(text || '').trim();
+    if (cleaned) cbs?.onResult?.(cleaned);
+    else cbs?.onError?.('Ses anlaşılamadı, tekrar deneyebilirsin.');
+  };
+
+  window.__samiraNativeSttError = (err) => {
+    isListening = false;
+    window.SaMiRaOrb?.setState('idle');
+    const cbs = activeNativeCallbacks;
+    activeNativeCallbacks = null;
+    cbs?.onStateChange?.(false);
+    if (err && err !== 'cancelled') {
+      cbs?.onError?.(String(err));
+    }
+  };
+
+  function cleanupRecorder() {
+    if (recorderStopTimer) { clearTimeout(recorderStopTimer); recorderStopTimer = null; }
+    if (recorderSilenceInterval) { clearInterval(recorderSilenceInterval); recorderSilenceInterval = null; }
+    if (recorderAudioCtx) { try { recorderAudioCtx.close(); } catch {} recorderAudioCtx = null; }
+    if (recorderStream) {
+      recorderStream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
+      recorderStream = null;
+    }
+    mediaRecorder = null;
+    isListening = false;
+    window.SaMiRaOrb?.setState('idle');
+    drawVisualizer(0, null);
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function startRecorderListening(onResult, onError, onStateChange, onInterim) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      onError?.('Bu cihazda mikrofon kaydı desteklenmiyor.');
+      return;
+    }
+    try {
+      stopSpeaking();
+      playChime(740, 0.08);
+      recorderStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+      const mimeType = preferred.find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
+      const chunks = [];
+
+      mediaRecorder = mimeType ? new MediaRecorder(recorderStream, { mimeType }) : new MediaRecorder(recorderStream);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        const usedMime = mediaRecorder?.mimeType || mimeType || 'audio/webm';
+        cleanupRecorder();
+        onStateChange?.(false);
+
+        if (!chunks.length) {
+          onError?.('Ses kaydı alınamadı, lütfen tekrar dene.');
+          return;
+        }
+        try {
+          window.SaMiRaOrb?.setState('thinking');
+          onInterim?.('Sesin çözümleniyor...');
+          const blob = new Blob(chunks, { type: usedMime });
+          const audioBase64 = await blobToBase64(blob);
+          const res = await fetch('/api/stt', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ audioBase64, mimeType: usedMime })
+          });
+          const data = await res.json().catch(() => ({}));
+          window.SaMiRaOrb?.setState('idle');
+          if (!res.ok) {
+            onError?.(data.error || 'Ses çözümlenemedi.');
+            return;
+          }
+          const transcript = String(data.text || '').trim();
+          if (transcript) {
+            onResult?.(transcript);
+          } else {
+            onError?.('Konuşma algılanamadı; mikrofona biraz daha yakın konuşabilirsin.');
+          }
+        } catch (err) {
+          window.SaMiRaOrb?.setState('idle');
+          onError?.(`Ses çözümleme hatası: ${err.message}`);
+        }
+      };
+
+      isListening = true;
+      window.SaMiRaOrb?.setState('listening');
+      onStateChange?.(true);
+      onInterim?.('Dinliyorum... (Bitince durur veya tekrar dokun)');
+      mediaRecorder.start();
+
+      // Canlı seviye ölçümü + akıllı sessizlik algılama (konuşma bitince 1.6 sn sonra otomatik durur)
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          recorderAudioCtx = new AudioCtx();
+          const analyser = recorderAudioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          const src = recorderAudioCtx.createMediaStreamSource(recorderStream);
+          src.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          let heardSpeech = false;
+          let lastLoudAt = Date.now();
+
+          recorderSilenceInterval = setInterval(() => {
+            if (!isListening || !mediaRecorder || mediaRecorder.state !== 'recording') return;
+            analyser.getByteFrequencyData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+            const level = Math.min(1, (sum / dataArr.length) / 95);
+            window.SaMiRaOrb?.setAudioLevel(level);
+            drawVisualizer(level, dataArr);
+
+            if (level > 0.08) {
+              heardSpeech = true;
+              lastLoudAt = Date.now();
+            } else if (heardSpeech && Date.now() - lastLoudAt > 1600) {
+              try { mediaRecorder.stop(); } catch {}
+            }
+          }, 90);
+        }
+      } catch {}
+
+      recorderStopTimer = setTimeout(() => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          try { mediaRecorder.stop(); } catch {}
+        }
+      }, 12000);
+    } catch (err) {
+      cleanupRecorder();
+      onStateChange?.(false);
+      onError?.('Mikrofon erişimi alınamadı. Lütfen Windows mikrofon izinlerini kontrol et.');
+    }
+  }
+
   function startListening(onResult, onError, onStateChange, onInterim) {
-    if (!SpeechRecognition) {
-      onError?.('Tarayıcın ses tanımayı desteklemiyor (Edge veya Chrome kullanabilirsin).');
+    // 1) Android APK yerel ses tanıma köprüsü
+    if (window.SaMiRaAndroidVoice && typeof window.SaMiRaAndroidVoice.startListening === 'function') {
+      stopSpeaking();
+      playChime(740, 0.08);
+      isListening = true;
+      activeNativeCallbacks = { onResult, onError, onStateChange, onInterim };
+      window.SaMiRaOrb?.setState('listening');
+      onStateChange?.(true);
+      onInterim?.('Android ses tanıma dinliyor...');
+      window.SaMiRaAndroidVoice.startListening('tr-TR');
+      return;
+    }
+
+    // Aktif kayıt varsa durdurup çözümle
+    if (isListening && mediaRecorder && mediaRecorder.state === 'recording') {
+      try { mediaRecorder.stop(); } catch {}
       return;
     }
     if (isListening && recognition) {
       recognition.stop();
+      return;
+    }
+
+    const isElectron = /Electron/i.test(navigator.userAgent || '');
+    const info = window.SaMiRaAgent?.getModeInfo?.() || { serverActive: false };
+
+    // 2) Electron masaüstü uygulamasında doğrudan güvenilir MediaRecorder -> /api/stt kullan
+    if (isElectron && info.serverActive) {
+      startRecorderListening(onResult, onError, onStateChange, onInterim);
+      return;
+    }
+
+    if (!SpeechRecognition) {
+      if (info.serverActive) {
+        startRecorderListening(onResult, onError, onStateChange, onInterim);
+      } else {
+        onError?.('Tarayıcın ses tanımayı desteklemiyor (Edge veya Chrome kullanabilirsin).');
+      }
       return;
     }
 
@@ -390,6 +583,13 @@
     };
 
     recognition.onerror = (event) => {
+      if ((event.error === 'network' || event.error === 'service-not-allowed') && info.serverActive) {
+        try { recognition.abort(); } catch {}
+        isListening = false;
+        stopMicMonitor();
+        startRecorderListening(onResult, onError, onStateChange, onInterim);
+        return;
+      }
       const msg = event.error === 'not-allowed'
         ? 'Mikrofon izni verilmedi. Lütfen tarayıcıdan mikrofon iznini aç (veya http://localhost:3000 üzerinden aç).'
         : `Ses algılama hatası: ${event.error}`;
@@ -407,6 +607,10 @@
   }
 
   function stopListening() {
+    if (isListening && mediaRecorder && mediaRecorder.state === 'recording') {
+      try { mediaRecorder.stop(); } catch {}
+      return;
+    }
     if (isListening && recognition) recognition.stop();
   }
 
