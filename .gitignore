@@ -4,5 +4,8 @@ node_modules/
 tts/
 usage.json
 .vs/
+dist/
+android/
+www/
 docs/SaMiRa_Sunum_Hazirlik_ve_Soru_Cevap_Rehberi.*
 

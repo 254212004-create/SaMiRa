@@ -180,7 +180,8 @@
   }
 
   async function refreshServerStatus() {
-    const isStaticHost = !window.location || window.location.protocol === 'file:' || /\.github\.io$/i.test(window.location.hostname || '');
+    const isCapacitor = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const isStaticHost = isCapacitor || !window.location || window.location.protocol === 'file:' || window.location.protocol === 'capacitor:' || /\.github\.io$/i.test(window.location.hostname || '');
     if (isStaticHost) {
       serverStatus = {
         serverActive: false,

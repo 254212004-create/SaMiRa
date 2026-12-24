@@ -1,0 +1,10 @@
+{
+  "appId": "com.samira.assistant",
+  "appName": "SaMiRa",
+  "webDir": "www",
+  "backgroundColor": "#050508",
+  "android": {
+    "backgroundColor": "#050508",
+    "allowMixedContent": false
+  }
+}

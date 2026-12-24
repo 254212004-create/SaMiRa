@@ -19,7 +19,8 @@ try {
   // msedge-tts kurulu değilse yerel Piper yedeği kullanılır
 }
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+let activePort = PORT;
 const LAN_MODE = process.argv.includes('--lan');
 const HOST = LAN_MODE ? '0.0.0.0' : '127.0.0.1';
 const ROOT = __dirname;
@@ -71,13 +72,14 @@ async function synthesizeWithEdgeNeural(text, rate = '-8%', pitch = '-4Hz') {
   }
 }
 
-const BLOCKED_STATIC_NAMES = new Set(['.env', '.env.example', '.gitignore', 'usage.json', 'server.js', 'samira-baslat.bat', 'package.json', 'package-lock.json']);
-const BLOCKED_STATIC_DIRS = new Set(['tts', 'node_modules', '.vs', '.git']);
+const BLOCKED_STATIC_NAMES = new Set(['.env', '.env.example', '.gitignore', 'usage.json', 'server.js', 'electron-main.js', 'capacitor.config.json', 'samira-baslat.bat', 'samira-pc-uygulama.bat', 'samira-mobil-baslat.bat', 'package.json', 'package-lock.json']);
+const BLOCKED_STATIC_DIRS = new Set(['tts', 'node_modules', '.vs', '.git', 'dist', 'android', 'www']);
 
 function loadEnvFile() {
-  const envPath = path.join(ROOT, '.env');
+  const candidates = [process.env.SAMIRA_ENV_PATH, path.join(ROOT, '.env')].filter(Boolean);
+  const envPath = candidates.find((p) => fs.existsSync(p));
   const vars = {};
-  if (!fs.existsSync(envPath)) return vars;
+  if (!envPath) return vars;
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
   for (const line of lines) {
     const trimmed = line.trim();
@@ -226,7 +228,7 @@ function sendJson(res, statusCode, payload) {
 function isLocalOriginAllowed(req) {
   const host = String(req.headers.host || '');
   const [hostName, port] = host.split(':');
-  if (port && port !== String(PORT)) return false;
+  if (port && port !== String(activePort)) return false;
 
   const allowedHost =
     hostName === 'localhost' ||
@@ -240,7 +242,7 @@ function isLocalOriginAllowed(req) {
       const u = new URL(origin);
       const originOk =
         u.protocol === 'http:' &&
-        (u.port === '' || u.port === String(PORT)) &&
+        (u.port === '' || u.port === String(activePort)) &&
         (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || (LAN_MODE && isPrivateIpv4(u.hostname)));
       if (!originOk) return false;
     } catch {
@@ -475,20 +477,45 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
-  const cfg = getRuntimeConfig();
-  const piper = getPiperPaths();
-  console.log(`SaMiRa v1.2 sunucusu calisiyor: http://localhost:${PORT}`);
-  if (LAN_MODE) {
-    const ips = getLanAddresses();
-    console.log('Mobil / Ayni Wi-Fi erisim adresleri:');
-    ips.forEach((ip) => console.log(`  -> http://${ip}:${PORT}`));
-    console.log('(Not: Mobil tarayicida Ana Ekrana Ekle diyerek uygulama gibi kurabilirsin.)');
-  }
-  console.log(`Ana kadin sesi (EmelNeural): ${MsEdgeTTS ? 'HAZIR' : 'YUKLU DEGIL'}`);
-  console.log(`Cevrimdisi yedek ses (Ilkiz): ${piper ? 'HAZIR' : 'BULUNAMADI'}`);
-  console.log(`AI Motoru: ${cfg.ollamaModel ? `Ollama (${cfg.ollamaModel})` : (cfg.geminiKey ? `Gemini (${cfg.geminiModel})` : 'Yok')}`);
-  if (process.argv.includes('--open')) {
-    exec(`start "" http://localhost:${PORT}`);
-  }
-});
+function startServer(portToUse = PORT, hostToUse = HOST) {
+  return new Promise((resolve, reject) => {
+    const onError = (err) => {
+      if (err && err.code === 'EADDRINUSE' && portToUse !== 0) {
+        server.removeListener('error', onError);
+        return resolve(startServer(0, hostToUse));
+      }
+      reject(err);
+    };
+    server.once('error', onError);
+    server.listen(portToUse, hostToUse, () => {
+      server.removeListener('error', onError);
+      const addr = server.address();
+      activePort = typeof addr === 'object' && addr ? addr.port : portToUse;
+      const cfg = getRuntimeConfig();
+      const piper = getPiperPaths();
+      console.log(`SaMiRa v1.3 sunucusu calisiyor: http://localhost:${activePort}`);
+      if (LAN_MODE) {
+        const ips = getLanAddresses();
+        console.log('Mobil / Ayni Wi-Fi erisim adresleri:');
+        ips.forEach((ip) => console.log(`  -> http://${ip}:${activePort}`));
+        console.log('(Not: Mobil tarayicida Ana Ekrana Ekle diyerek uygulama gibi kurabilirsin.)');
+      }
+      console.log(`Ana kadin sesi (EmelNeural): ${MsEdgeTTS ? 'HAZIR' : 'YUKLU DEGIL'}`);
+      console.log(`Cevrimdisi yedek ses (Ilkiz): ${piper ? 'HAZIR' : 'BULUNAMADI'}`);
+      console.log(`AI Motoru: ${cfg.ollamaModel ? `Ollama (${cfg.ollamaModel})` : (cfg.geminiKey ? `Gemini (${cfg.geminiModel})` : 'Yok')}`);
+      if (require.main === module && process.argv.includes('--open')) {
+        exec(`start "" http://localhost:${activePort}`);
+      }
+      resolve({ port: activePort, host: hostToUse, server });
+    });
+  });
+}
+
+if (require.main === module) {
+  startServer().catch((err) => {
+    console.error('Sunucu baslatilamadi:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = { startServer, server };
