@@ -198,10 +198,17 @@
     document.getElementById('pref-name').value = state.profile.name || '';
     document.getElementById('pref-memory').value = state.profile.bioMemory || '';
 
+    const keyInput = document.getElementById('pref-gemini-key');
+    if (keyInput && window.SaMiRaAgent?.getDeviceGeminiKey) {
+      keyInput.value = window.SaMiRaAgent.getDeviceGeminiKey();
+    }
+
     const noteEl = document.getElementById('api-code-status-note');
     if (noteEl && window.SaMiRaAgent?.getModeInfo) {
       const info = window.SaMiRaAgent.getModeInfo();
-      noteEl.textContent = `${info.label} — API anahtarı yalnızca sunucu (.env) içinde korunur.`;
+      noteEl.textContent = info.mode === 'server'
+        ? `${info.label} — PC sunucusundaki .env anahtarı otomatik kullanılıyor.`
+        : `${info.label} — Mobil/webde sohbet için yukarıya kendi Gemini anahtarını girebilirsin (yalnızca bu cihazda kalır).`;
     }
 
     const chips = document.getElementById('learned-memories');
@@ -297,6 +304,10 @@
         name: document.getElementById('pref-name').value.trim(),
         bioMemory: document.getElementById('pref-memory').value.trim()
       });
+      const keyInput = document.getElementById('pref-gemini-key');
+      if (keyInput && window.SaMiRaAgent?.setDeviceGeminiKey) {
+        window.SaMiRaAgent.setDeviceGeminiKey(keyInput.value);
+      }
       document.getElementById('profile-modal').classList.add('hidden');
       onPersonaOrModeChange?.();
     });

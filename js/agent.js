@@ -203,10 +203,28 @@
     return serverStatus;
   }
 
+  const DEVICE_KEY_STORAGE = 'samira_device_gemini_key';
+
+  function getDeviceGeminiKey() {
+    try {
+      return String(localStorage.getItem(DEVICE_KEY_STORAGE) || '').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  function setDeviceGeminiKey(rawKey) {
+    try {
+      const clean = String(rawKey || '').trim();
+      if (clean) localStorage.setItem(DEVICE_KEY_STORAGE, clean);
+      else localStorage.removeItem(DEVICE_KEY_STORAGE);
+    } catch {}
+  }
+
   function getModeInfo() {
     const localFemaleTtsReady = Boolean(serverStatus.serverActive && serverStatus.localFemaleTtsReady);
     const isOllama = Boolean(serverStatus.ollamaReady);
-    const aiReady = Boolean(serverStatus.serverActive && (isOllama || serverStatus.aiReady));
+    const deviceKey = getDeviceGeminiKey();
 
     if (serverStatus.serverActive && isOllama) {
       return {
@@ -225,6 +243,18 @@
         mode: 'server',
         label: `SaMiRa v1.3 • Aktif`,
         serverActive: true,
+        aiReady: true,
+        quotaBlocked: false,
+        ttsReady: localFemaleTtsReady,
+        localFemaleTtsReady
+      };
+    }
+
+    if (deviceKey) {
+      return {
+        mode: 'direct',
+        label: 'SaMiRa v1.3 • Aktif (Mobil AI)',
+        serverActive: false,
         aiReady: true,
         quotaBlocked: false,
         ttsReady: localFemaleTtsReady,
@@ -334,6 +364,83 @@
     return { text: 'İsteğini uyguladım.', actionNote: badges.join(' • ') };
   }
 
+  async function runGeminiDirect(userMessage, apiKey) {
+    const state = window.SaMiRaStore.getState();
+    const ego = window.SaMiRaStore.getActiveAlterEgo();
+    const contents = state.chatHistory.slice(-3).map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: String(m.content || '').slice(0, 260) }]
+    }));
+    contents.push({ role: 'user', parts: [{ text: String(userMessage || '').slice(0, 360) }] });
+
+    const systemPrompt = buildSystemPrompt();
+    const badges = [];
+    let usedTool = false;
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+
+    for (let step = 0; step < 2; step++) {
+      const payload = {
+        contents,
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+        generationConfig: { maxOutputTokens: 260, temperature: 0.7 }
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const err = new Error(data?.error?.message || `Gemini API hatası (${res.status})`);
+        err.quotaExceeded = res.status === 429;
+        throw err;
+      }
+
+      const candidateContent = data?.candidates?.[0]?.content || { role: 'model', parts: [] };
+      const parts = Array.isArray(candidateContent.parts) ? candidateContent.parts : [];
+      const textParts = parts.filter((p) => typeof p.text === 'string').map((p) => p.text);
+      const toolCalls = parts
+        .filter((p) => p.functionCall)
+        .map((p) => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
+
+      if (!toolCalls.length) {
+        const reply = {
+          text: textParts.join('\n').trim() || 'Buradayım, devam edebiliriz.',
+          actionNote: badges.join(' • ')
+        };
+        if (!usedTool) {
+          setCachedReply(normalizeQueryKey(ego.id, userMessage), reply);
+        }
+        return reply;
+      }
+
+      usedTool = true;
+      contents.push(candidateContent);
+      const responseParts = [];
+      for (const call of toolCalls) {
+        const handler = TOOL_HANDLERS[call.name];
+        const exec = handler
+          ? handler(call.args || {})
+          : { ok: false, badge: '', result: { error: 'Bilinmeyen araç' } };
+        if (exec.badge) badges.push(exec.badge);
+        responseParts.push({
+          functionResponse: {
+            name: call.name,
+            response: exec.result
+          }
+        });
+      }
+      contents.push({ role: 'user', parts: responseParts });
+    }
+
+    return { text: 'İsteğini uyguladım.', actionNote: badges.join(' • ') };
+  }
+
   function runTaskOnlyFallback(limitReached = false) {
     const state = window.SaMiRaStore.getState();
     const namePrefix = state.profile.name ? `${state.profile.name}, ` : '';
@@ -367,8 +474,11 @@
     const info = getModeInfo();
     window.SaMiRaOrb?.setState('thinking');
     try {
-      if (info.aiReady) {
+      if (info.mode === 'server' && info.aiReady) {
         return await runGeminiBackend(userMessage);
+      }
+      if (info.mode === 'direct' && info.aiReady) {
+        return await runGeminiDirect(userMessage, getDeviceGeminiKey());
       }
       return runTaskOnlyFallback(Boolean(info.quotaBlocked));
     } catch (err) {
@@ -382,6 +492,8 @@
   window.SaMiRaAgent = {
     processMessage,
     refreshServerStatus,
-    getModeInfo
+    getModeInfo,
+    getDeviceGeminiKey,
+    setDeviceGeminiKey
   };
 })();
