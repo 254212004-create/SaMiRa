@@ -353,11 +353,13 @@
     drawVisualizer(0, null);
   }
 
-  let mediaRecorder = null;
+  let wavRecorderActive = false;
+  let wavStopFn = null;
   let recorderStream = null;
   let recorderStopTimer = null;
-  let recorderSilenceInterval = null;
   let recorderAudioCtx = null;
+  let recorderProcessor = null;
+  let recorderSource = null;
   let activeNativeCallbacks = null;
 
   window.__samiraNativeSttResult = (text) => {
@@ -384,16 +386,78 @@
 
   function cleanupRecorder() {
     if (recorderStopTimer) { clearTimeout(recorderStopTimer); recorderStopTimer = null; }
-    if (recorderSilenceInterval) { clearInterval(recorderSilenceInterval); recorderSilenceInterval = null; }
+    if (recorderProcessor) { try { recorderProcessor.disconnect(); } catch {} recorderProcessor = null; }
+    if (recorderSource) { try { recorderSource.disconnect(); } catch {} recorderSource = null; }
     if (recorderAudioCtx) { try { recorderAudioCtx.close(); } catch {} recorderAudioCtx = null; }
     if (recorderStream) {
       recorderStream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
       recorderStream = null;
     }
-    mediaRecorder = null;
+    wavRecorderActive = false;
+    wavStopFn = null;
     isListening = false;
     window.SaMiRaOrb?.setState('idle');
     drawVisualizer(0, null);
+  }
+
+  function encodePcmToWavBlob(floatChunks, inputRate, targetRate = 16000) {
+    let totalLen = 0;
+    for (const c of floatChunks) totalLen += c.length;
+    const merged = new Float32Array(totalLen);
+    let offset = 0;
+    for (const c of floatChunks) {
+      merged.set(c, offset);
+      offset += c.length;
+    }
+
+    let samples = merged;
+    let outRate = inputRate;
+    if (inputRate > targetRate) {
+      const ratio = inputRate / targetRate;
+      const newLen = Math.max(1, Math.floor(merged.length / ratio));
+      samples = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const start = Math.floor(i * ratio);
+        const end = Math.min(merged.length, Math.floor((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = start; j < end; j++) {
+          sum += merged[j];
+          count++;
+        }
+        samples[i] = count ? sum / count : merged[start];
+      }
+      outRate = targetRate;
+    }
+
+    const dataBytes = samples.length * 2;
+    const buffer = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buffer);
+    const writeStr = (pos, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+    };
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, outRate, true);
+    view.setUint32(28, outRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataBytes, true);
+
+    let byteOff = 44;
+    for (let i = 0; i < samples.length; i++) {
+      const clamped = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(byteOff, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+      byteOff += 2;
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
   }
 
   function blobToBase64(blob) {
@@ -410,41 +474,62 @@
   }
 
   async function startRecorderListening(onResult, onError, onStateChange, onInterim) {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
       onError?.('Bu cihazda mikrofon kaydı desteklenmiyor.');
       return;
     }
     try {
       stopSpeaking();
       playChime(740, 0.08);
-      recorderStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
-      const mimeType = preferred.find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
-      const chunks = [];
+      // Bip sesinin mikrofona karışmaması için kısa bekleme
+      await new Promise((r) => setTimeout(r, 240));
 
-      mediaRecorder = mimeType ? new MediaRecorder(recorderStream, { mimeType }) : new MediaRecorder(recorderStream);
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
-      };
+      recorderStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1
+        }
+      });
 
-      mediaRecorder.onstop = async () => {
-        const usedMime = mediaRecorder?.mimeType || mimeType || 'audio/webm';
+      recorderAudioCtx = new AudioCtx();
+      const sampleRate = recorderAudioCtx.sampleRate || 48000;
+      recorderSource = recorderAudioCtx.createMediaStreamSource(recorderStream);
+      recorderProcessor = recorderAudioCtx.createScriptProcessor(4096, 1, 1);
+
+      const pcmChunks = [];
+      let speechFrames = 0;
+      let peakRms = 0;
+      let lastLoudAt = Date.now();
+      let stopped = false;
+
+      const finishRecording = async () => {
+        if (stopped) return;
+        stopped = true;
+        const capturedRate = sampleRate;
+        const hadSpeech = speechFrames >= 2 && peakRms >= 0.015;
+        const totalSamples = pcmChunks.reduce((acc, c) => acc + c.length, 0);
+        const durationSec = totalSamples / capturedRate;
+
         cleanupRecorder();
         onStateChange?.(false);
 
-        if (!chunks.length) {
-          onError?.('Ses kaydı alınamadı, lütfen tekrar dene.');
+        if (!hadSpeech || durationSec < 0.35) {
+          onError?.('Sesin duyulamadı; mikrofona biraz daha yakın konuşup tekrar dene.');
           return;
         }
+
         try {
           window.SaMiRaOrb?.setState('thinking');
           onInterim?.('Sesin çözümleniyor...');
-          const blob = new Blob(chunks, { type: usedMime });
-          const audioBase64 = await blobToBase64(blob);
+          const wavBlob = encodePcmToWavBlob(pcmChunks, capturedRate, 16000);
+          const audioBase64 = await blobToBase64(wavBlob);
           const res = await fetch('/api/stt', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ audioBase64, mimeType: usedMime })
+            body: JSON.stringify({ audioBase64, mimeType: 'audio/wav' })
           });
           const data = await res.json().catch(() => ({}));
           window.SaMiRaOrb?.setState('idle');
@@ -456,7 +541,7 @@
           if (transcript) {
             onResult?.(transcript);
           } else {
-            onError?.('Konuşma algılanamadı; mikrofona biraz daha yakın konuşabilirsin.');
+            onError?.('Net bir konuşma algılanamadı; lütfen tekrar söyle.');
           }
         } catch (err) {
           window.SaMiRaOrb?.setState('idle');
@@ -464,49 +549,45 @@
         }
       };
 
+      recorderProcessor.onaudioprocess = (e) => {
+        if (stopped) return;
+        const input = e.inputBuffer.getChannelData(0);
+        pcmChunks.push(new Float32Array(input));
+
+        let sumSq = 0;
+        for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+        const rms = Math.sqrt(sumSq / input.length);
+        if (rms > peakRms) peakRms = rms;
+
+        const visualLevel = Math.min(1, rms * 7);
+        window.SaMiRaOrb?.setAudioLevel(visualLevel);
+        drawVisualizer(visualLevel, null);
+
+        if (rms > 0.018) {
+          speechFrames++;
+          lastLoudAt = Date.now();
+        } else if (speechFrames >= 2 && Date.now() - lastLoudAt > 1500) {
+          finishRecording();
+        }
+      };
+
+      // Sessiz gain üzerinden bağla (kendi sesini hoparlöre yankılatmaz)
+      const silentGain = recorderAudioCtx.createGain();
+      silentGain.gain.value = 0;
+      recorderSource.connect(recorderProcessor);
+      recorderProcessor.connect(silentGain);
+      silentGain.connect(recorderAudioCtx.destination);
+
+      wavRecorderActive = true;
+      wavStopFn = finishRecording;
       isListening = true;
       window.SaMiRaOrb?.setState('listening');
       onStateChange?.(true);
-      onInterim?.('Dinliyorum... (Bitince durur veya tekrar dokun)');
-      mediaRecorder.start();
-
-      // Canlı seviye ölçümü + akıllı sessizlik algılama (konuşma bitince 1.6 sn sonra otomatik durur)
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          recorderAudioCtx = new AudioCtx();
-          const analyser = recorderAudioCtx.createAnalyser();
-          analyser.fftSize = 256;
-          const src = recorderAudioCtx.createMediaStreamSource(recorderStream);
-          src.connect(analyser);
-          const dataArr = new Uint8Array(analyser.frequencyBinCount);
-          let heardSpeech = false;
-          let lastLoudAt = Date.now();
-
-          recorderSilenceInterval = setInterval(() => {
-            if (!isListening || !mediaRecorder || mediaRecorder.state !== 'recording') return;
-            analyser.getByteFrequencyData(dataArr);
-            let sum = 0;
-            for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
-            const level = Math.min(1, (sum / dataArr.length) / 95);
-            window.SaMiRaOrb?.setAudioLevel(level);
-            drawVisualizer(level, dataArr);
-
-            if (level > 0.08) {
-              heardSpeech = true;
-              lastLoudAt = Date.now();
-            } else if (heardSpeech && Date.now() - lastLoudAt > 1600) {
-              try { mediaRecorder.stop(); } catch {}
-            }
-          }, 90);
-        }
-      } catch {}
+      onInterim?.('Dinliyorum... Konuş, bitince otomatik algılarım');
 
       recorderStopTimer = setTimeout(() => {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          try { mediaRecorder.stop(); } catch {}
-        }
-      }, 12000);
+        finishRecording();
+      }, 10000);
     } catch (err) {
       cleanupRecorder();
       onStateChange?.(false);
@@ -528,9 +609,9 @@
       return;
     }
 
-    // Aktif kayıt varsa durdurup çözümle
-    if (isListening && mediaRecorder && mediaRecorder.state === 'recording') {
-      try { mediaRecorder.stop(); } catch {}
+    // Aktif WAV kaydı varsa durdurup hemen çözümle
+    if (isListening && wavRecorderActive && wavStopFn) {
+      wavStopFn();
       return;
     }
     if (isListening && recognition) {
@@ -541,7 +622,7 @@
     const isElectron = /Electron/i.test(navigator.userAgent || '');
     const info = window.SaMiRaAgent?.getModeInfo?.() || { serverActive: false };
 
-    // 2) Electron masaüstü uygulamasında doğrudan güvenilir MediaRecorder -> /api/stt kullan
+    // 2) Electron masaüstü uygulamasında 16 kHz PCM WAV -> /api/stt kullan
     if (isElectron && info.serverActive) {
       startRecorderListening(onResult, onError, onStateChange, onInterim);
       return;
@@ -607,8 +688,8 @@
   }
 
   function stopListening() {
-    if (isListening && mediaRecorder && mediaRecorder.state === 'recording') {
-      try { mediaRecorder.stop(); } catch {}
+    if (isListening && wavRecorderActive && wavStopFn) {
+      wavStopFn();
       return;
     }
     if (isListening && recognition) recognition.stop();

@@ -320,23 +320,44 @@ const server = http.createServer(async (req, res) => {
       if (!audioBase64 || audioBase64.length < 120) {
         return sendJson(res, 400, { error: 'Ses kaydı çok kısa veya boş.' });
       }
-      const rawMime = String(body.mimeType || 'audio/webm').split(';')[0].trim().toLowerCase();
-      const allowedMimes = new Set(['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav', 'audio/mpeg']);
-      const cleanMime = allowedMimes.has(rawMime) ? rawMime : 'audio/webm';
+      const rawMime = String(body.mimeType || 'audio/wav').split(';')[0].trim().toLowerCase();
+      const allowedMimes = new Set(['audio/wav', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/flac', 'audio/aac']);
+      const cleanMime = allowedMimes.has(rawMime) ? rawMime : 'audio/wav';
+
+      // PCM WAV sessizlik kapısı: gerçekten konuşma yoksa Gemini'ye gönderip uydurma üretmesini engelle
+      if (cleanMime === 'audio/wav') {
+        const wavBuf = Buffer.from(audioBase64, 'base64');
+        if (wavBuf.length > 44 && wavBuf.toString('ascii', 0, 4) === 'RIFF') {
+          let sumSq = 0;
+          let peak = 0;
+          let count = 0;
+          for (let i = 44; i + 1 < wavBuf.length; i += 2) {
+            const s = Math.abs(wavBuf.readInt16LE(i) / 32768);
+            if (s > peak) peak = s;
+            sumSq += s * s;
+            count++;
+          }
+          const rms = count ? Math.sqrt(sumSq / count) : 0;
+          if (peak < 0.02 || rms < 0.004) {
+            console.log('[STT] Sessiz kayit engellendi (uydurma korumasi)');
+            return sendJson(res, 200, { text: '', silent: true });
+          }
+        }
+      }
 
       const payload = {
         contents: [
           {
             role: 'user',
             parts: [
-              { text: 'Bu Türkçe ses kaydında kullanıcının söylediği sözleri yalnızca düz metin olarak yaz. Yorum, tırnak veya açıklama ekleme. Konuşma yoksa tamamen boş yanıt ver.' },
+              { text: 'Transcribe the Turkish speech in this audio verbatim. Output ONLY the exact spoken Turkish words with no quotes, labels, or commentary. If the audio contains only silence, background noise, or no clear human speech, output exactly: [SILENCE]' },
               { inlineData: { mimeType: cleanMime, data: audioBase64 } }
             ]
           }
         ],
         generationConfig: {
           maxOutputTokens: 120,
-          temperature: 0.1
+          temperature: 0
         }
       };
 
@@ -347,7 +368,10 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, apiRes.status, { error: msg, quotaExceeded: apiRes.status === 429 });
       }
       const parts = data?.candidates?.[0]?.content?.parts || [];
-      const text = parts.filter((p) => typeof p.text === 'string').map((p) => p.text).join(' ').trim();
+      let text = parts.filter((p) => typeof p.text === 'string').map((p) => p.text).join(' ').trim();
+      if (!text || /^\[?(silence|sessizlik|no speech|empty)\]?\.?$/i.test(text)) {
+        text = '';
+      }
       return sendJson(res, 200, { text });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
