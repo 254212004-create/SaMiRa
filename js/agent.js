@@ -180,7 +180,8 @@
   }
 
   async function refreshServerStatus() {
-    if (!window.location || window.location.protocol === 'file:') {
+    const isStaticHost = !window.location || window.location.protocol === 'file:' || /\.github\.io$/i.test(window.location.hostname || '');
+    if (isStaticHost) {
       serverStatus = {
         serverActive: false,
         localFemaleTtsReady: false,
@@ -209,7 +210,7 @@
     if (serverStatus.serverActive && isOllama) {
       return {
         mode: 'server',
-        label: `SaMiRa v1.0 • Yerel AI`,
+        label: `SaMiRa v1.3 • Yerel AI`,
         serverActive: true,
         aiReady: true,
         quotaBlocked: false,
@@ -221,7 +222,7 @@
     if (serverStatus.serverActive && serverStatus.aiReady) {
       return {
         mode: 'server',
-        label: `SaMiRa v1.0 • Aktif`,
+        label: `SaMiRa v1.3 • Aktif`,
         serverActive: true,
         aiReady: true,
         quotaBlocked: false,
@@ -232,7 +233,7 @@
 
     return {
       mode: 'local',
-      label: 'SaMiRa v1.0 • Görev Odaklı',
+      label: 'SaMiRa v1.3 • Görev Odaklı',
       serverActive: serverStatus.serverActive,
       aiReady: false,
       quotaBlocked: false,

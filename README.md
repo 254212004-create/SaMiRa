@@ -1,5 +1,8 @@
 # SaMiRa: Kişisel AI Asistanım (`v1.3`)
 
+> **Canlı Web Önizleme (GitHub Pages):** https://254212004-create.github.io/SaMiRa/  
+> *(Not: GitHub Pages statik barındırma olduğu için 13 modülün tamamı ve yerel komutlar çalışır; Gemini AI sohbeti ve EmelNeural kadın sesi için yerel `server.js` kurulumu gerekir.)*
+
 **Amasya Üniversitesi — Teknik Bilimler MYO — Bilgisayar Programcılığı (BLG206 Bitirme Projesi-I)** kapsamında modüler mimariyle geliştirilen, sesle kontrol edilebilen kişisel dijital asistan ve PWA web uygulaması.
 
 ## Mimari & Güvenlik
