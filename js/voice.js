@@ -451,9 +451,17 @@
     writeStr(36, 'data');
     view.setUint32(40, dataBytes, true);
 
+    // Sessiz laptop mikrofonlarını otomatik yükselt (normalize -> ~0.75 tepe değeri)
+    let maxAbs = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const a = Math.abs(samples[i]);
+      if (a > maxAbs) maxAbs = a;
+    }
+    const normGain = maxAbs > 0.0015 ? Math.min(20, 0.75 / maxAbs) : 1;
+
     let byteOff = 44;
     for (let i = 0; i < samples.length; i++) {
-      const clamped = Math.max(-1, Math.min(1, samples[i]));
+      const clamped = Math.max(-1, Math.min(1, samples[i] * normGain));
       view.setInt16(byteOff, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
       byteOff += 2;
     }
@@ -495,6 +503,9 @@
       });
 
       recorderAudioCtx = new AudioCtx();
+      if (recorderAudioCtx.state === 'suspended') {
+        await recorderAudioCtx.resume();
+      }
       const sampleRate = recorderAudioCtx.sampleRate || 48000;
       recorderSource = recorderAudioCtx.createMediaStreamSource(recorderStream);
       recorderProcessor = recorderAudioCtx.createScriptProcessor(4096, 1, 1);
@@ -502,6 +513,7 @@
       const pcmChunks = [];
       let speechFrames = 0;
       let peakRms = 0;
+      let peakSample = 0;
       let lastLoudAt = Date.now();
       let stopped = false;
 
@@ -509,15 +521,15 @@
         if (stopped) return;
         stopped = true;
         const capturedRate = sampleRate;
-        const hadSpeech = speechFrames >= 2 && peakRms >= 0.015;
+        const hadSpeech = (speechFrames >= 1 && peakRms >= 0.0025) || peakSample >= 0.01;
         const totalSamples = pcmChunks.reduce((acc, c) => acc + c.length, 0);
         const durationSec = totalSamples / capturedRate;
 
         cleanupRecorder();
         onStateChange?.(false);
 
-        if (!hadSpeech || durationSec < 0.35) {
-          onError?.('Sesin duyulamadı; mikrofona biraz daha yakın konuşup tekrar dene.');
+        if (!hadSpeech || durationSec < 0.3) {
+          onError?.('Mikrofondan ses gelmedi; Windows Ses Ayarları > Giriş mikrofonunun açık olduğundan emin ol.');
           return;
         }
 
@@ -555,18 +567,25 @@
         pcmChunks.push(new Float32Array(input));
 
         let sumSq = 0;
-        for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+        let framePeak = 0;
+        for (let i = 0; i < input.length; i++) {
+          const v = input[i];
+          const av = Math.abs(v);
+          if (av > framePeak) framePeak = av;
+          sumSq += v * v;
+        }
         const rms = Math.sqrt(sumSq / input.length);
         if (rms > peakRms) peakRms = rms;
+        if (framePeak > peakSample) peakSample = framePeak;
 
-        const visualLevel = Math.min(1, rms * 7);
+        const visualLevel = Math.min(1, rms * 18);
         window.SaMiRaOrb?.setAudioLevel(visualLevel);
         drawVisualizer(visualLevel, null);
 
-        if (rms > 0.018) {
+        if (rms > 0.004 || framePeak > 0.018) {
           speechFrames++;
           lastLoudAt = Date.now();
-        } else if (speechFrames >= 2 && Date.now() - lastLoudAt > 1500) {
+        } else if (speechFrames >= 2 && Date.now() - lastLoudAt > 1600) {
           finishRecording();
         }
       };
