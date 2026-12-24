@@ -325,6 +325,7 @@
   let nativeTtsPulseTimer = null;
   let nativeTtsDoneCb = null;
   let nativeListenerAttached = false;
+  let activeNativeInterimCb = null;
 
   function ensureNativeTtsListener() {
     const plugin = getNativeVoicePlugin();
@@ -346,6 +347,17 @@
         const cb = nativeTtsDoneCb;
         nativeTtsDoneCb = null;
         cb?.();
+      }
+    });
+    plugin.addListener('sttLevel', (ev) => {
+      if (!isListening) return;
+      const lvl = Number(ev?.level || 0);
+      window.SaMiRaOrb?.setAudioLevel(lvl);
+      drawVisualizer(lvl, null);
+    });
+    plugin.addListener('sttPartial', (ev) => {
+      if (ev?.text && activeNativeInterimCb) {
+        activeNativeInterimCb(ev.text);
       }
     });
   }
@@ -668,32 +680,44 @@
   }
 
   function startListening(onResult, onError, onStateChange, onInterim) {
-    // 1) Android APK yerel Capacitor ses tanıma eklentisi
+    // 1) Android APK yerel uygulama-içi ses tanıma (Google penceresi açmadan doğrudan SaMiRa küresinde)
     const nativePlugin = getNativeVoicePlugin();
     if (nativePlugin && typeof nativePlugin.startListening === 'function') {
+      ensureNativeTtsListener();
+      if (isListening && typeof nativePlugin.stopListening === 'function') {
+        nativePlugin.stopListening().catch(() => {});
+        return;
+      }
       stopSpeaking();
       playChime(740, 0.08);
       isListening = true;
+      activeNativeInterimCb = onInterim || null;
       window.SaMiRaOrb?.setState('listening');
       onStateChange?.(true);
-      onInterim?.('Seni dinliyorum...');
+      onInterim?.('Dinliyorum...');
       nativePlugin.startListening({ lang: 'tr-TR' })
         .then((res) => {
           isListening = false;
+          activeNativeInterimCb = null;
           window.SaMiRaOrb?.setState('idle');
+          drawVisualizer(0, null);
           onStateChange?.(false);
           const transcript = String(res?.text || '').trim();
           if (transcript) {
             onResult?.(transcript);
+          } else if (res?.noSpeech) {
+            onError?.('Konuşma algılanamadı; küreye tekrar dokunup konuşabilirsin.');
           } else if (!res?.cancelled) {
             onError?.('Ses anlaşılamadı, tekrar deneyebilirsin.');
           }
         })
         .catch((err) => {
           isListening = false;
+          activeNativeInterimCb = null;
           window.SaMiRaOrb?.setState('idle');
+          drawVisualizer(0, null);
           onStateChange?.(false);
-          onError?.(err?.message || 'Android ses tanıma başlatılamadı.');
+          onError?.(err?.message || 'Ses tanıma başlatılamadı.');
         });
       return;
     }
@@ -777,6 +801,11 @@
   }
 
   function stopListening() {
+    const nativePlugin = getNativeVoicePlugin();
+    if (isListening && nativePlugin && typeof nativePlugin.stopListening === 'function') {
+      nativePlugin.stopListening().catch(() => {});
+      return;
+    }
     if (isListening && wavRecorderActive && wavStopFn) {
       wavStopFn();
       return;
